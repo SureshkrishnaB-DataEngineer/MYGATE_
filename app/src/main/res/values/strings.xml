@@ -4,6 +4,7 @@
     <string name="app_name">MyGate</string>
     <string name="cd_back">Go back</string>
     <string name="cd_close">Close</string>
+    <string name="cd_help_support">Support and feedback</string>
     <string name="cd_profile_photo">Profile photo</string>
     <string name="cd_search">Search</string>
     <string name="cd_messages">Messages</string>
@@ -96,6 +97,15 @@
     <string name="settings_support_feedback">Support &amp; Feedback</string>
     <string name="settings_tell_friend">Tell a friend about mygate</string>
     <string name="settings_share_address_subject">My Society Address</string>
+
+    <!-- Support & Feedback Pop-Up -->
+    <string name="support_popup_title">Support &amp; Feedback</string>
+    <string name="support_society_title">Society-related issues?</string>
+    <string name="support_society_desc">Get real-time updates from your facility manager</string>
+    <string name="support_raise_complaint">Raise a Complaint</string>
+    <string name="support_app_title">App-related issues?</string>
+    <string name="support_app_desc">Visit our help centre to read FAQs and share your feedback &amp; suggestions</string>
+    <string name="support_chat_support">Chat with Support</string>
 
     <!-- View Profile Screen -->
     <string name="profile_enable_calling">Enable calling</string>

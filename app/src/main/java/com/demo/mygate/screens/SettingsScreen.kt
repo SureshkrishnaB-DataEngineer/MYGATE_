@@ -69,6 +69,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -126,6 +127,7 @@ fun SettingsScreen(
     var lastAvatarTapMs by remember { mutableLongStateOf(0L) }
 
     var showQrPopup by remember { mutableStateOf(false) }
+    var showSupportPopup by remember { mutableStateOf(false) }
     var activeSheet by remember { mutableStateOf(SettingsSheetType.NONE) }
     var infoTitle by remember { mutableStateOf("") }
     var infoBody by remember { mutableStateOf("") }
@@ -136,9 +138,11 @@ fun SettingsScreen(
     val shareSubject = stringResource(R.string.settings_share_address_subject)
     val notifWorkingMsg = stringResource(R.string.alert_notif_ok)
     val backDesc = stringResource(R.string.cd_back)
+    val helpDesc = stringResource(R.string.cd_help_support)
 
-    BackHandler(enabled = showQrPopup) {
+    BackHandler(enabled = showQrPopup || showSupportPopup) {
         showQrPopup = false
+        showSupportPopup = false
     }
 
     fun openInfo(title: String, body: String) {
@@ -162,7 +166,7 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .background(colors.surfaceCard),
         ) {
-            // Top App Bar: thicker back arrow, wider gap, ~21sp SemiBold title, no right icon
+            // Top App Bar: thicker back arrow, wider gap, ~21sp SemiBold title, circular ? help icon on right
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -196,7 +200,24 @@ fun SettingsScreen(
                     color = colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = helpDesc,
+                            onClick = { showSupportPopup = true },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    TopRightHelpQuestionIcon(
+                        tint = colors.textPrimary,
+                        contentDescription = helpDesc,
+                    )
+                }
             }
 
             Column(
@@ -828,12 +849,7 @@ fun SettingsScreen(
                 SettingsRowItem(
                     icon = Icons.Outlined.SupportAgent,
                     title = stringResource(R.string.settings_support_feedback),
-                    onClick = {
-                        openInfo(
-                            title = "Support & Feedback",
-                            body = "Need help with ${state.societyName}? Contact the management desk anytime.",
-                        )
-                    },
+                    onClick = { showSupportPopup = true },
                 )
                 SettingsRowItem(
                     icon = Icons.Outlined.Share,
@@ -852,6 +868,27 @@ fun SettingsScreen(
             ResidentQrPopupOverlay(
                 state = state,
                 onDismiss = { showQrPopup = false },
+            )
+        }
+
+        // Full-Screen Dimmed Support & Feedback Pop-Up Overlay
+        if (showSupportPopup) {
+            SupportFeedbackPopupOverlay(
+                onDismiss = { showSupportPopup = false },
+                onRaiseComplaint = {
+                    showSupportPopup = false
+                    openInfo(
+                        title = "Society Helpdesk",
+                        body = "Raise a plumbing, electrical, housekeeping, or security ticket directly with the ${state.societyName} facility manager for ${state.flatNumber}.",
+                    )
+                },
+                onChatWithSupport = {
+                    showSupportPopup = false
+                    openInfo(
+                        title = "App Support Chat",
+                        body = "Help centre FAQs and live app support chat are ready for ${state.residentName}.",
+                    )
+                },
             )
         }
     }
@@ -962,6 +999,208 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun SupportFeedbackPopupOverlay(
+    onDismiss: () -> Unit,
+    onRaiseComplaint: () -> Unit,
+    onChatWithSupport: () -> Unit,
+) {
+    val colors = MyGateThemeTokens.colors
+    val closeDesc = stringResource(R.string.cd_close)
+    val actionBlue = Color(0xFF0277BD)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF2B2F36).copy(alpha = 0.78f))
+            .clickable(
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() },
+                onClick = onDismiss,
+            ),
+    ) {
+        // Top Header with white X on the left and centered "Support & Feedback" title
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 14.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = closeDesc,
+                        onClick = onDismiss,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = closeDesc,
+                    tint = Color.White,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.support_popup_title),
+                fontSize = 19.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.White,
+                modifier = Modifier.align(Alignment.Center),
+            )
+        }
+
+        // Two stacked white rounded cards matching the attached screenshot
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .offset(y = (-16).dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            // Card 1: Society-related issues?
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = colors.surfaceCard,
+                shadowElevation = 8.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() },
+                        onClick = {},
+                    ),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TechnicianBadgeIcon(tint = colors.textPrimary)
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text(
+                            text = stringResource(R.string.support_society_title),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.textPrimary,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(
+                        text = stringResource(R.string.support_society_desc),
+                        fontSize = 14.5.sp,
+                        lineHeight = 22.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = colors.textPrimary,
+                    )
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onRaiseComplaint)
+                            .padding(vertical = 4.dp),
+                    ) {
+                        ComplaintBubbleIcon(tint = actionBlue)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = stringResource(R.string.support_raise_complaint),
+                            fontSize = 15.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = actionBlue,
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = actionBlue,
+                            modifier = Modifier.size(21.dp),
+                        )
+                    }
+                }
+            }
+
+            // Card 2: App-related issues?
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = colors.surfaceCard,
+                shadowElevation = 8.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() },
+                        onClick = {},
+                    ),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        MyGateGradientBadgeIcon()
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text(
+                            text = stringResource(R.string.support_app_title),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.textPrimary,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(
+                        text = stringResource(R.string.support_app_desc),
+                        fontSize = 14.5.sp,
+                        lineHeight = 22.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = colors.textPrimary,
+                    )
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onChatWithSupport)
+                            .padding(vertical = 4.dp),
+                    ) {
+                        ChatSupportSparkleIcon(tint = actionBlue)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = stringResource(R.string.support_chat_support),
+                            fontSize = 15.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = actionBlue,
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = actionBlue,
+                            modifier = Modifier.size(21.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ResidentQrPopupOverlay(
     state: DemoAppState,
     onDismiss: () -> Unit,
@@ -1030,11 +1269,16 @@ private fun ResidentQrPopupOverlay(
                     .padding(horizontal = 24.dp, vertical = 26.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                SettingsPortraitAvatar(
-                    photoUri = state.avatarUri,
-                    size = 78.dp,
-                    modifier = Modifier.border(1.5.dp, colors.border, CircleShape),
-                )
+                Surface(
+                    shape = CircleShape,
+                    shadowElevation = 6.dp,
+                    color = Color(0xFFECEAE6),
+                ) {
+                    SettingsPortraitAvatar(
+                        photoUri = state.avatarUri,
+                        size = 78.dp,
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -1085,7 +1329,7 @@ private fun ResidentQrPopupOverlay(
 
                 Spacer(modifier = Modifier.height(22.dp))
 
-                // Synthetic QR in clean white container for readability in both Light & Dark mode
+                // Synthetic connected-dot QR in clean white box
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
@@ -1100,7 +1344,7 @@ private fun ResidentQrPopupOverlay(
 
                 Spacer(modifier = Modifier.height(22.dp))
 
-                // Bottom RESIDENT ID warm beige pill
+                // Bottom RESIDENT ID warm cream pill
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
@@ -1126,6 +1370,250 @@ private fun ResidentQrPopupOverlay(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TopRightHelpQuestionIcon(
+    tint: Color,
+    contentDescription: String,
+) {
+    Canvas(
+        modifier = Modifier
+            .size(24.dp)
+            .semantics { this.contentDescription = contentDescription },
+    ) {
+        val s = size.minDimension / 24f
+        val stroke = Stroke(width = 1.65.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawCircle(
+            color = tint,
+            radius = 10.2f * s,
+            center = Offset(12f * s, 12f * s),
+            style = stroke,
+        )
+        val qMark = Path().apply {
+            moveTo(9.3f * s, 9.4f * s)
+            cubicTo(9.3f * s, 7.6f * s, 10.6f * s, 6.6f * s, 12.1f * s, 6.6f * s)
+            cubicTo(13.8f * s, 6.6f * s, 14.8f * s, 7.7f * s, 14.8f * s, 9.1f * s)
+            cubicTo(14.8f * s, 10.7f * s, 12.0f * s, 11.2f * s, 12.0f * s, 13.4f * s)
+        }
+        drawPath(path = qMark, color = tint, style = stroke)
+        drawCircle(
+            color = tint,
+            radius = 1.05f * s,
+            center = Offset(12f * s, 16.9f * s),
+        )
+    }
+}
+
+@Composable
+private fun TechnicianBadgeIcon(tint: Color) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(Color(0xFFEFECE6)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.size(26.dp)) {
+            val s = size.minDimension / 24f
+            val stroke = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+            // Cap & head
+            drawArc(
+                color = tint,
+                startAngle = 180f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(7.2f * s, 3.6f * s),
+                size = Size(7.6f * s, 5.6f * s),
+                style = stroke,
+            )
+            drawLine(
+                color = tint,
+                start = Offset(6.4f * s, 6.5f * s),
+                end = Offset(15.6f * s, 6.5f * s),
+                strokeWidth = stroke.width,
+                cap = StrokeCap.Round,
+            )
+            drawArc(
+                color = tint,
+                startAngle = 0f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(7.6f * s, 5.8f * s),
+                size = Size(6.8f * s, 6.0f * s),
+                style = stroke,
+            )
+            // Shoulders
+            val shoulders = Path().apply {
+                moveTo(4.0f * s, 19.2f * s)
+                quadraticTo(4.6f * s, 14.0f * s, 11.0f * s, 14.0f * s)
+                quadraticTo(13.5f * s, 14.0f * s, 15.0f * s, 15.2f * s)
+            }
+            drawPath(path = shoulders, color = tint, style = stroke)
+
+            // Small wrench on bottom-right
+            drawLine(
+                color = tint,
+                start = Offset(14.5f * s, 19.8f * s),
+                end = Offset(19.2f * s, 15.1f * s),
+                strokeWidth = stroke.width,
+                cap = StrokeCap.Round,
+            )
+            drawArc(
+                color = tint,
+                startAngle = 40f,
+                sweepAngle = 250f,
+                useCenter = false,
+                topLeft = Offset(17.2f * s, 12.2f * s),
+                size = Size(4.2f * s, 4.2f * s),
+                style = stroke,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MyGateGradientBadgeIcon() {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(Color(0xFFAAD8FF), Color(0xFFFFFFFF), Color(0xFFFFE03B)),
+                    start = Offset(0f, 0f),
+                    end = Offset(140f, 140f),
+                ),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.size(26.dp)) {
+            val u = size.minDimension / 24f
+            val fg = Color(0xFF14171A)
+            val r = CornerRadius(1.2f * u, 1.2f * u)
+
+            // Top-left bar
+            drawRoundRect(
+                color = fg,
+                topLeft = Offset(2.0f * u, 6.0f * u),
+                size = Size(3.6f * u, 6.2f * u),
+                cornerRadius = r,
+            )
+            // Top-right 'm' arch
+            drawRoundRect(
+                color = fg,
+                topLeft = Offset(6.8f * u, 2.5f * u),
+                size = Size(15.2f * u, 3.6f * u),
+                cornerRadius = r,
+            )
+            drawRoundRect(
+                color = fg,
+                topLeft = Offset(11.8f * u, 4.0f * u),
+                size = Size(3.6f * u, 8.2f * u),
+                cornerRadius = r,
+            )
+            drawRoundRect(
+                color = fg,
+                topLeft = Offset(18.4f * u, 4.0f * u),
+                size = Size(3.6f * u, 8.2f * u),
+                cornerRadius = r,
+            )
+            // Bottom-left hollow square
+            drawRoundRect(
+                color = fg,
+                topLeft = Offset(2.0f * u, 14.0f * u),
+                size = Size(11.2f * u, 7.8f * u),
+                cornerRadius = CornerRadius(1.5f * u, 1.5f * u),
+            )
+            drawRoundRect(
+                color = Color(0xFFEFF8FF),
+                topLeft = Offset(5.2f * u, 16.3f * u),
+                size = Size(4.8f * u, 3.2f * u),
+                cornerRadius = CornerRadius(0.6f * u, 0.6f * u),
+            )
+            // Bottom-right 'r' shape
+            drawRoundRect(
+                color = fg,
+                topLeft = Offset(15.0f * u, 14.0f * u),
+                size = Size(3.6f * u, 7.8f * u),
+                cornerRadius = r,
+            )
+            drawRoundRect(
+                color = fg,
+                topLeft = Offset(15.0f * u, 14.0f * u),
+                size = Size(7.0f * u, 3.4f * u),
+                cornerRadius = r,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ComplaintBubbleIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(22.dp)) {
+        val s = size.minDimension / 24f
+        val stroke = Stroke(width = 1.7.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val bubble = Path().apply {
+            moveTo(4.5f * s, 4.5f * s)
+            lineTo(19.5f * s, 4.5f * s)
+            quadraticTo(21.2f * s, 4.5f * s, 21.2f * s, 6.2f * s)
+            lineTo(21.2f * s, 15.8f * s)
+            quadraticTo(21.2f * s, 17.5f * s, 19.5f * s, 17.5f * s)
+            lineTo(9.0f * s, 17.5f * s)
+            lineTo(4.5f * s, 20.5f * s)
+            lineTo(4.5f * s, 17.5f * s)
+            quadraticTo(2.8f * s, 17.5f * s, 2.8f * s, 15.8f * s)
+            lineTo(2.8f * s, 6.2f * s)
+            quadraticTo(2.8f * s, 4.5f * s, 4.5f * s, 4.5f * s)
+            close()
+        }
+        drawPath(path = bubble, color = tint, style = stroke)
+        drawLine(
+            color = tint,
+            start = Offset(8.0f * s, 9.6f * s),
+            end = Offset(16.0f * s, 9.6f * s),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(8.0f * s, 13.0f * s),
+            end = Offset(13.5f * s, 13.0f * s),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
+private fun ChatSupportSparkleIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(22.dp)) {
+        val s = size.minDimension / 24f
+        val stroke = Stroke(width = 1.7.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val bubble = Path().apply {
+            moveTo(13.5f * s, 6.0f * s)
+            lineTo(5.2f * s, 6.0f * s)
+            quadraticTo(3.5f * s, 6.0f * s, 3.5f * s, 7.7f * s)
+            lineTo(3.5f * s, 19.5f * s)
+            lineTo(7.4f * s, 16.5f * s)
+            lineTo(16.8f * s, 16.5f * s)
+            quadraticTo(18.5f * s, 16.5f * s, 18.5f * s, 14.8f * s)
+            lineTo(18.5f * s, 11.8f * s)
+        }
+        drawPath(path = bubble, color = tint, style = stroke)
+
+        // Small 4-point sparkle at top-right
+        val sparkle = Path().apply {
+            moveTo(18.5f * s, 3.0f * s)
+            quadraticTo(18.8f * s, 6.2f * s, 21.8f * s, 6.5f * s)
+            quadraticTo(18.8f * s, 6.8f * s, 18.5f * s, 10.0f * s)
+            quadraticTo(18.2f * s, 6.8f * s, 15.2f * s, 6.5f * s)
+            quadraticTo(18.2f * s, 6.2f * s, 18.5f * s, 3.0f * s)
+            close()
+        }
+        drawPath(path = sparkle, color = tint)
     }
 }
 

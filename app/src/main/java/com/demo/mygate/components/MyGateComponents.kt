@@ -225,20 +225,45 @@ fun SettingsRowItem(
 fun QrCodeVectorCanvas(
     code: String,
     modifier: Modifier = Modifier,
-    foregroundColor: Color = Color(0xFF111111),
+    foregroundColor: Color = Color(0xFF0E1012),
 ) {
     Canvas(modifier = modifier) {
         val gridCount = 25
         val cell = size.minDimension / gridCount
-        val rng = Random(code.hashCode() xor 0x5A3C91E7)
+        // Synthetic demo seed salted so this never reproduces any real gate QR code
+        val rng = Random(("DEMO_QR_STYLE_$code").hashCode() xor 0x3C71B429)
 
-        // 1. Draw the 3 rounded 7x7 finder patterns (top-left, top-right, bottom-left)
+        // 1. Build a 25x25 synthetic module grid
+        val grid = Array(gridCount) { BooleanArray(gridCount) }
+
+        fun isReserved(r: Int, c: Int): Boolean {
+            val inTopLeft = r < 8 && c < 8
+            val inTopRight = r < 8 && c >= gridCount - 8
+            val inBottomLeft = r >= gridCount - 8 && c < 8
+            val inAlignment = r in 16..20 && c in 16..20
+            val inCenterLogo = r in 9..15 && c in 9..15
+            return inTopLeft || inTopRight || inBottomLeft || inAlignment || inCenterLogo
+        }
+
+        for (r in 0 until gridCount) {
+            for (c in 0 until gridCount) {
+                if (isReserved(r, c)) continue
+                val isTiming = (r == 6 && c in 8..(gridCount - 9)) || (c == 6 && r in 8..(gridCount - 9))
+                grid[r][c] = if (isTiming) {
+                    (r + c) % 2 == 0
+                } else {
+                    rng.nextFloat() < 0.50f
+                }
+            }
+        }
+
+        // 2. Draw 3 rounded 7x7 corner finder squares
         fun drawRoundedFinder(startCol: Int, startRow: Int) {
             drawRoundRect(
                 color = foregroundColor,
                 topLeft = Offset((startCol + 0.5f) * cell, (startRow + 0.5f) * cell),
                 size = Size(6f * cell, 6f * cell),
-                cornerRadius = CornerRadius(cell * 1.1f, cell * 1.1f),
+                cornerRadius = CornerRadius(cell * 1.15f, cell * 1.15f),
                 style = Stroke(width = cell),
             )
             drawRoundRect(
@@ -253,68 +278,87 @@ fun QrCodeVectorCanvas(
         drawRoundedFinder(gridCount - 7, 0)
         drawRoundedFinder(0, gridCount - 7)
 
-        // 2. Draw the bottom-right 5x5 alignment pattern (cols 16..20, rows 16..20)
+        // 3. Draw bottom-right 5x5 alignment box
         drawRoundRect(
             color = foregroundColor,
             topLeft = Offset(16.5f * cell, 16.5f * cell),
             size = Size(4f * cell, 4f * cell),
-            cornerRadius = CornerRadius(cell * 0.7f, cell * 0.7f),
+            cornerRadius = CornerRadius(cell * 0.8f, cell * 0.8f),
             style = Stroke(width = cell),
         )
         drawRoundRect(
             color = foregroundColor,
             topLeft = Offset(18f * cell, 18f * cell),
             size = Size(cell, cell),
-            cornerRadius = CornerRadius(cell * 0.35f, cell * 0.35f),
+            cornerRadius = CornerRadius(cell * 0.42f, cell * 0.42f),
         )
 
-        // 3. Draw synthetic rounded QR data modules (seeded from ID, not the real gate QR)
-        val dotRadius = CornerRadius(cell * 0.3f, cell * 0.3f)
-        val overlap = cell * 0.04f
+        // 4. Draw smooth fluid/connected data modules (adjacent cells merge cleanly, outer tips stay rounded)
+        val moduleRadius = CornerRadius(cell * 0.44f, cell * 0.44f)
+        val seam = cell * 0.03f
         for (r in 0 until gridCount) {
             for (c in 0 until gridCount) {
-                val inTopLeft = r < 8 && c < 8
-                val inTopRight = r < 8 && c >= gridCount - 8
-                val inBottomLeft = r >= gridCount - 8 && c < 8
-                val inAlignment = r in 16..20 && c in 16..20
-                val inCenterLogo = r in 9..15 && c in 9..15
-                if (inTopLeft || inTopRight || inBottomLeft || inAlignment || inCenterLogo) {
-                    continue
-                }
+                if (!grid[r][c]) continue
 
-                // Timing lines along row 6 / col 6 for authentic QR structure
-                val isTiming = (r == 6 && c in 8..(gridCount - 9)) || (c == 6 && r in 8..(gridCount - 9))
-                val filled = if (isTiming) {
-                    (r + c) % 2 == 0
-                } else {
-                    rng.nextFloat() < 0.52f
-                }
+                val hasTop = r > 0 && grid[r - 1][c]
+                val hasBottom = r < gridCount - 1 && grid[r + 1][c]
+                val hasLeft = c > 0 && grid[r][c - 1]
+                val hasRight = c < gridCount - 1 && grid[r][c + 1]
 
-                if (filled) {
-                    drawRoundRect(
+                // Base rounded cell
+                drawRoundRect(
+                    color = foregroundColor,
+                    topLeft = Offset(c * cell, r * cell),
+                    size = Size(cell, cell),
+                    cornerRadius = moduleRadius,
+                )
+
+                // Smoothly join sides that touch a neighboring filled cell
+                if (hasRight) {
+                    drawRect(
                         color = foregroundColor,
-                        topLeft = Offset(c * cell - overlap, r * cell - overlap),
-                        size = Size(cell + overlap * 2f, cell + overlap * 2f),
-                        cornerRadius = dotRadius,
+                        topLeft = Offset((c + 0.5f) * cell, r * cell),
+                        size = Size(cell * 0.5f + seam, cell),
+                    )
+                }
+                if (hasLeft) {
+                    drawRect(
+                        color = foregroundColor,
+                        topLeft = Offset(c * cell - seam, r * cell),
+                        size = Size(cell * 0.5f + seam, cell),
+                    )
+                }
+                if (hasBottom) {
+                    drawRect(
+                        color = foregroundColor,
+                        topLeft = Offset(c * cell, (r + 0.5f) * cell),
+                        size = Size(cell, cell * 0.5f + seam),
+                    )
+                }
+                if (hasTop) {
+                    drawRect(
+                        color = foregroundColor,
+                        topLeft = Offset(c * cell, r * cell - seam),
+                        size = Size(cell, cell * 0.5f + seam),
                     )
                 }
             }
         }
 
-        // 4. Center miniature geometric emblem inside clean white clearing (cols 10..14, rows 10..14)
+        // 5. Center miniature geometric emblem inside clean white clearing (cols 10..14, rows 10..14)
         val ox = 10f * cell
         val oy = 10f * cell
         val u = (5f * cell) / 24f
         val miniR = CornerRadius(1.1f * u, 1.1f * u)
 
-        // Top-left vertical bar
+        // Top-left short vertical bar
         drawRoundRect(
             color = foregroundColor,
             topLeft = Offset(ox + 1.5f * u, oy + 5.5f * u),
             size = Size(3.8f * u, 6.8f * u),
             cornerRadius = miniR,
         )
-        // Top-right 'm' top bar + legs
+        // Top-right stylized 'm' arch
         drawRoundRect(
             color = foregroundColor,
             topLeft = Offset(ox + 6.8f * u, oy + 2.2f * u),
