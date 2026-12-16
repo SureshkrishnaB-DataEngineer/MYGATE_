@@ -134,6 +134,7 @@
     <string name="sheet_generate_new_code">Generate New Code</string>
     <string name="sheet_qr_title">Digital Resident Pass</string>
     <string name="sheet_qr_sub">Show this code at the main gate or clubhouse entrance</string>
+    <string name="qr_resident_id_label">RESIDENT ID</string>
     <string name="alert_visitor_title">Incoming Gate Entry</string>
     <string name="alert_visitor_body">Swiggy Delivery (Ramesh K.) is waiting at Main Gate 1 for flat %1$s.</string>
     <string name="alert_visitor_approve">Approve</string>
@@ -178,3 +179,4 @@
     <string name="customizer_simulate_visitor">Simulate Gate Visitor Alert (5s)</string>
     <string name="customizer_reset_defaults">Reset All Data to Sample Defaults</string>
 </resources>
+<!-- END OF FILE -->

@@ -1,6 +1,7 @@
 package com.demo.mygate.screens
 
 import android.content.Intent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,7 +27,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Apartment
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Home
@@ -47,6 +50,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -76,7 +80,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -84,6 +87,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -97,7 +101,6 @@ import com.demo.mygate.theme.MyGateThemeTokens
 
 private enum class SettingsSheetType {
     NONE,
-    QR_CODE,
     NOTIF_PREFS,
     ADD_FLAT,
     INFO,
@@ -122,6 +125,7 @@ fun SettingsScreen(
     var avatarTapCount by remember { mutableIntStateOf(0) }
     var lastAvatarTapMs by remember { mutableLongStateOf(0L) }
 
+    var showQrPopup by remember { mutableStateOf(false) }
     var activeSheet by remember { mutableStateOf(SettingsSheetType.NONE) }
     var infoTitle by remember { mutableStateOf("") }
     var infoBody by remember { mutableStateOf("") }
@@ -132,6 +136,10 @@ fun SettingsScreen(
     val shareSubject = stringResource(R.string.settings_share_address_subject)
     val notifWorkingMsg = stringResource(R.string.alert_notif_ok)
     val backDesc = stringResource(R.string.cd_back)
+
+    BackHandler(enabled = showQrPopup) {
+        showQrPopup = false
+    }
 
     fun openInfo(title: String, body: String) {
         infoTitle = title
@@ -148,274 +156,518 @@ fun SettingsScreen(
         context.startActivity(Intent.createChooser(intent, shareSubject))
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.surfaceCard),
-    ) {
-        // Top App Bar: thicker back arrow, wider gap, ~21sp SemiBold title, no right icon
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.surfaceCard)
-                .statusBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .clickable(
-                        role = Role.Button,
-                        onClickLabel = backDesc,
-                        onClick = onBack,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                ThickBackArrowIcon(
-                    tint = colors.textPrimary,
-                    contentDescription = backDesc,
-                )
-            }
-            Spacer(modifier = Modifier.width(14.dp))
-            Text(
-                text = stringResource(R.string.settings_title),
-                fontSize = 21.sp,
-                lineHeight = 26.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                .background(colors.surfaceCard),
         ) {
-            // Society Plan Banner (taller padding, #222222 text, #111111 SemiBold underlined Learn more)
+            // Top App Bar: thicker back arrow, wider gap, ~21sp SemiBold title, no right icon
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(colors.planStripBg)
-                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                    .background(colors.surfaceCard)
+                    .statusBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = backDesc,
+                            onClick = onBack,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ThickBackArrowIcon(
+                        tint = colors.textPrimary,
+                        contentDescription = backDesc,
+                    )
+                }
+                Spacer(modifier = Modifier.width(14.dp))
                 Text(
-                    text = stringResource(R.string.settings_ad_plan_banner),
-                    fontSize = 13.5.sp,
-                    lineHeight = 18.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = Color(0xFF222222),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.settings_learn_more),
-                    fontSize = 13.5.sp,
-                    lineHeight = 18.sp,
+                    text = stringResource(R.string.settings_title),
+                    fontSize = 21.sp,
+                    lineHeight = 26.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = colors.textStrongBlack,
-                    textDecoration = TextDecoration.Underline,
-                    modifier = Modifier.clickable {
-                        openInfo(
-                            title = state.planLabel,
-                            body = "${state.societyName} is currently on the ${state.planLabel} community plan.",
-                        )
-                    },
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
-            // Profile Header (72dp circular photo + 5-tap secret trigger, 18.5sp SemiBold name, larger ID pill & matching QR tile)
-            Row(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
             ) {
-                SettingsPortraitAvatar(
-                    photoUri = state.avatarUri,
-                    modifier = Modifier.clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() },
-                    ) {
-                        val now = System.currentTimeMillis()
-                        if (now - lastAvatarTapMs > 2500L) {
-                            avatarTapCount = 1
-                        } else {
-                            avatarTapCount += 1
-                        }
-                        lastAvatarTapMs = now
-                        if (avatarTapCount >= 5) {
-                            avatarTapCount = 0
-                            onOpenHiddenCustomizer()
-                        }
-                    },
-                )
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
+                // Society Plan Banner
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(colors.planStripBg)
+                        .padding(horizontal = 16.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        text = state.residentName,
-                        fontSize = 18.5.sp,
-                        lineHeight = 23.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.textPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        text = stringResource(R.string.settings_ad_plan_banner),
+                        fontSize = 13.5.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = Color(0xFF222222),
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        val formattedId = state.formattedGateIdWithSpace()
-                        val idAnnotatedText = buildAnnotatedString {
-                            withStyle(
-                                SpanStyle(
-                                    fontWeight = FontWeight.Normal,
-                                    fontSize = 13.5.sp,
-                                    color = Color(0xFF222222),
-                                ),
-                            ) {
-                                append("mygate ID ")
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.settings_learn_more),
+                        fontSize = 13.5.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textStrongBlack,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier.clickable {
+                            openInfo(
+                                title = state.planLabel,
+                                body = "${state.societyName} is currently on the ${state.planLabel} community plan.",
+                            )
+                        },
+                    )
+                }
+
+                // Profile Header (72dp circular photo + 5-tap secret trigger, 18.5sp SemiBold name, larger ID pill & matching QR tile)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SettingsPortraitAvatar(
+                        photoUri = state.avatarUri,
+                        size = 72.dp,
+                        modifier = Modifier.clickable(
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() },
+                        ) {
+                            val now = System.currentTimeMillis()
+                            if (now - lastAvatarTapMs > 2500L) {
+                                avatarTapCount = 1
+                            } else {
+                                avatarTapCount += 1
                             }
-                            withStyle(
-                                SpanStyle(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp,
-                                    color = colors.textStrongBlack,
-                                ),
+                            lastAvatarTapMs = now
+                            if (avatarTapCount >= 5) {
+                                avatarTapCount = 0
+                                onOpenHiddenCustomizer()
+                            }
+                        },
+                    )
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = state.residentName,
+                            fontSize = 18.5.sp,
+                            lineHeight = 23.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val formattedId = state.formattedGateIdWithSpace()
+                            val idAnnotatedText = buildAnnotatedString {
+                                withStyle(
+                                    SpanStyle(
+                                        fontWeight = FontWeight.Normal,
+                                        fontSize = 13.5.sp,
+                                        color = Color(0xFF222222),
+                                    ),
+                                ) {
+                                    append("mygate ID ")
+                                }
+                                withStyle(
+                                    SpanStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp,
+                                        color = colors.textStrongBlack,
+                                    ),
+                                ) {
+                                    append(formattedId)
+                                }
+                            }
+
+                            Row(
+                                modifier = Modifier
+                                    .height(40.dp)
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .background(colors.idPillGrey)
+                                    .clickable {
+                                        openInfo(
+                                            title = "MyGate Resident ID",
+                                            body = "Share ID $formattedId with guards or delivery partners for quick gate verification.",
+                                        )
+                                    }
+                                    .padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                append(formattedId)
+                                Text(text = idAnnotatedText)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Icon(
+                                    imageVector = Icons.Outlined.Info,
+                                    contentDescription = stringResource(R.string.cd_info),
+                                    tint = colors.textPrimary,
+                                    modifier = Modifier.size(19.dp),
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(colors.idPillGrey)
+                                    .clickable { showQrPopup = true },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.QrCode2,
+                                    contentDescription = stringResource(R.string.cd_qr_code),
+                                    tint = colors.textPrimary,
+                                    modifier = Modifier.size(24.dp),
+                                )
                             }
                         }
+                    }
+                }
 
+                // Uninterrupted white space between Profile Header and 33% Completion Row
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onOpenViewProfile)
+                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CompletionRing(percent = state.profileCompletion)
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.settings_complete_profile_title),
+                            fontSize = 13.5.sp,
+                            lineHeight = 18.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = colors.textSecondary,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_complete_profile_sub),
+                            fontSize = 13.5.sp,
+                            lineHeight = 18.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = colors.textSecondary,
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.settings_view_profile),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.textPrimary,
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = colors.textPrimary,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                }
+
+                SectionGapDivider(height = 8.dp)
+
+                // Household Section
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 18.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedGroupIcon(tint = colors.textPrimary)
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = stringResource(R.string.settings_household),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.textPrimary,
+                            )
+                        }
                         Row(
-                            modifier = Modifier
-                                .height(40.dp)
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(colors.idPillGrey)
-                                .clickable {
-                                    openInfo(
-                                        title = "MyGate Resident ID",
-                                        body = "Share ID $formattedId with guards or delivery partners for quick gate verification.",
-                                    )
-                                }
-                                .padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(onClick = onOpenHousehold)
+                                .padding(horizontal = 4.dp, vertical = 2.dp),
                         ) {
-                            Text(text = idAnnotatedText)
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.settings_manage),
+                                fontSize = 14.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.textPrimary,
+                            )
+                            Spacer(modifier = Modifier.width(3.dp))
                             Icon(
-                                imageVector = Icons.Outlined.Info,
-                                contentDescription = stringResource(R.string.cd_info),
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
                                 tint = colors.textPrimary,
                                 modifier = Modifier.size(19.dp),
                             )
                         }
+                    }
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
-                        Box(
+                    // Family + Pets cards side-by-side
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        val memberCount = state.familyMembers.size
+                        val membersLabel = if (memberCount == 1) {
+                            stringResource(R.string.settings_member_single, memberCount)
+                        } else {
+                            stringResource(R.string.settings_members_count, memberCount)
+                        }
+
+                        Row(
                             modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(colors.idPillGrey)
-                                .clickable { activeSheet = SettingsSheetType.QR_CODE },
-                            contentAlignment = Alignment.Center,
+                                .weight(1f)
+                                .heightIn(min = 84.dp)
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(colors.surfaceCard)
+                                .border(1.dp, colors.border, RoundedCornerShape(11.dp))
+                                .clickable(onClick = onOpenHousehold)
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.QrCode2,
-                                contentDescription = stringResource(R.string.cd_qr_code),
-                                tint = colors.textPrimary,
-                                modifier = Modifier.size(24.dp),
-                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.settings_family),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = colors.textPrimary,
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = membersLabel,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Normal,
+                                    color = Color(0xFF666666),
+                                )
+                            }
+                            Box(
+                                modifier = Modifier.padding(start = 10.dp),
+                                contentAlignment = Alignment.BottomEnd,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .offset(x = (-10).dp)
+                                        .size(44.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFFBDBDBD)),
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFFEAEAEA)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Person,
+                                        contentDescription = null,
+                                        tint = colors.textPrimary,
+                                        modifier = Modifier.size(23.dp),
+                                    )
+                                }
+                                YellowPlusDot()
+                            }
+                        }
+
+                        val dashedColor = colors.petsDashedBorder
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 84.dp)
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(colors.petsCardBg)
+                                .drawBehind {
+                                    drawRoundRect(
+                                        color = dashedColor,
+                                        cornerRadius = CornerRadius(11.dp.toPx()),
+                                        style = Stroke(
+                                            width = 1.2.dp.toPx(),
+                                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f),
+                                        ),
+                                    )
+                                }
+                                .clickable(onClick = onOpenHousehold)
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.settings_pets),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = colors.textPrimary,
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = if (state.pets.isEmpty()) {
+                                        stringResource(R.string.action_add)
+                                    } else {
+                                        "${state.pets.size} pet(s)"
+                                    },
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.textPrimary,
+                                )
+                            }
+                            Box(contentAlignment = Alignment.BottomEnd) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(colors.petsBadgeBg),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    OutlinedPawIcon(tint = colors.textPrimary)
+                                }
+                                YellowPlusDot()
+                            }
                         }
                     }
-                }
-            }
 
-            // Uninterrupted white space between Profile Header and 33% Completion Row
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onOpenViewProfile)
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CompletionRing(percent = state.profileCompletion)
-                Spacer(modifier = Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.settings_complete_profile_title),
-                        fontSize = 13.5.sp,
-                        lineHeight = 18.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = colors.textSecondary,
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_complete_profile_sub),
-                        fontSize = 13.5.sp,
-                        lineHeight = 18.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = colors.textSecondary,
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.settings_view_profile),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.textPrimary,
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = colors.textPrimary,
-                        modifier = Modifier.size(19.dp),
-                    )
-                }
-            }
+                    Spacer(modifier = Modifier.height(14.dp))
 
-            // Thick 8dp full-width section divider
-            SectionGapDivider(height = 8.dp)
+                    // My Address Card
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(colors.surfaceCard)
+                            .border(1.dp, colors.border, RoundedCornerShape(11.dp)),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_my_address),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = colors.textPrimary,
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { shareText(state.fullAddress) }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.settings_share),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = colors.textPrimary,
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                CurvedShareArrowIcon(
+                                    tint = colors.textPrimary,
+                                    contentDescription = stringResource(R.string.cd_share),
+                                )
+                            }
+                        }
 
-            // Household Section
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 18.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedGroupIcon(tint = colors.textPrimary)
-                        Spacer(modifier = Modifier.width(10.dp))
+                        HorizontalDivider(
+                            color = colors.hairlineDivider,
+                            thickness = 1.dp,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+
                         Text(
-                            text = stringResource(R.string.settings_household),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.textPrimary,
+                            text = state.fullAddress,
+                            fontSize = 13.5.sp,
+                            lineHeight = 20.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = colors.textSecondary,
+                            modifier = Modifier.padding(
+                                start = 14.dp,
+                                end = 14.dp,
+                                top = 12.dp,
+                                bottom = 16.dp,
+                            ),
                         )
                     }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable(onClick = onOpenHousehold)
-                            .padding(horizontal = 4.dp, vertical = 2.dp),
-                    ) {
+                }
+
+                SectionGapDivider(height = 8.dp)
+
+                // Security & Notifications Section
+                Text(
+                    text = stringResource(R.string.settings_security_notifications),
+                    fontSize = 17.5.sp,
+                    lineHeight = 22.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = colors.sectionHeaderGrey,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 14.dp),
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(colors.noticeBeige)
+                        .clickable {
+                            openInfo(
+                                title = "Notification Diagnostics",
+                                body = notifWorkingMsg,
+                            )
+                        }
+                        .padding(horizontal = 16.dp, vertical = 18.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_not_getting_notif),
+                        fontSize = 14.5.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = colors.textPrimary,
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = stringResource(R.string.settings_manage),
+                            text = "Test Now",
                             fontSize = 14.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary,
                         )
-                        Spacer(modifier = Modifier.width(3.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
@@ -427,421 +679,180 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Family + Pets cards side-by-side (11dp radius, taller cards)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    val memberCount = state.familyMembers.size
-                    val membersLabel = if (memberCount == 1) {
-                        stringResource(R.string.settings_member_single, memberCount)
-                    } else {
-                        stringResource(R.string.settings_members_count, memberCount)
-                    }
-
-                    // Family Card: white fill, solid #E0E0E0 border, overlapping grey circles + yellow +
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 84.dp)
-                            .clip(RoundedCornerShape(11.dp))
-                            .background(colors.surfaceCard)
-                            .border(1.dp, colors.border, RoundedCornerShape(11.dp))
-                            .clickable(onClick = onOpenHousehold)
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.settings_family),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = colors.textPrimary,
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = membersLabel,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = Color(0xFF666666),
-                            )
-                        }
-                        Box(
-                            modifier = Modifier.padding(start = 10.dp),
-                            contentAlignment = Alignment.BottomEnd,
-                        ) {
-                            // Darker shaded grey circle peeking from behind on the left
-                            Box(
-                                modifier = Modifier
-                                    .offset(x = (-10).dp)
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFBDBDBD)),
-                            )
-                            // Light-grey filled foreground circle with single-person outline icon
-                            Box(
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFEAEAEA)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Person,
-                                    contentDescription = null,
-                                    tint = colors.textPrimary,
-                                    modifier = Modifier.size(23.dp),
-                                )
-                            }
-                            YellowPlusDot()
-                        }
-                    }
-
-                    // Pets Card: cool light grey #F4F6F8 fill, dashed #C8CED4 border, bold + Add, outlined paw on #E6EBEF
-                    val dashedColor = colors.petsDashedBorder
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 84.dp)
-                            .clip(RoundedCornerShape(11.dp))
-                            .background(colors.petsCardBg)
-                            .drawBehind {
-                                drawRoundRect(
-                                    color = dashedColor,
-                                    cornerRadius = CornerRadius(11.dp.toPx()),
-                                    style = Stroke(
-                                        width = 1.2.dp.toPx(),
-                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f),
-                                    ),
-                                )
-                            }
-                            .clickable(onClick = onOpenHousehold)
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.settings_pets),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = colors.textPrimary,
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = if (state.pets.isEmpty()) {
-                                    stringResource(R.string.action_add)
-                                } else {
-                                    "${state.pets.size} pet(s)"
-                                },
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = colors.textPrimary,
-                            )
-                        }
-                        Box(contentAlignment = Alignment.BottomEnd) {
-                            Box(
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(colors.petsBadgeBg),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                OutlinedPawIcon(tint = colors.textPrimary)
-                            }
-                            YellowPlusDot()
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // My Address Card: curved forward arrow + edge-to-edge thin horizontal divider + legible #555555 address
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(colors.surfaceCard)
-                        .border(1.dp, colors.border, RoundedCornerShape(11.dp)),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_my_address),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = colors.textPrimary,
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { shareText(state.fullAddress) }
-                                .padding(horizontal = 4.dp, vertical = 2.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.settings_share),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = colors.textPrimary,
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            CurvedShareArrowIcon(
-                                tint = colors.textPrimary,
-                                contentDescription = stringResource(R.string.cd_share),
-                            )
-                        }
-                    }
-
-                    // Edge-to-edge thin horizontal divider inside the card
-                    HorizontalDivider(
-                        color = colors.hairlineDivider,
-                        thickness = 1.dp,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Text(
-                        text = state.fullAddress,
-                        fontSize = 13.5.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = colors.textSecondary,
-                        modifier = Modifier.padding(
-                            start = 14.dp,
-                            end = 14.dp,
-                            top = 12.dp,
-                            bottom = 16.dp,
-                        ),
-                    )
-                }
-            }
-
-            // Thick 8dp full-width section divider above Security & Notifications
-            SectionGapDivider(height = 8.dp)
-
-            // Security & Notifications Section
-            Text(
-                text = stringResource(R.string.settings_security_notifications),
-                fontSize = 17.5.sp,
-                lineHeight = 22.sp,
-                fontWeight = FontWeight.Normal,
-                color = colors.sectionHeaderGrey,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 14.dp),
-            )
-
-            // Flat uniform warm pale beige-grey #E9EBE5 banner (no gradient, no gesture bar overlap)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(colors.noticeBeige)
-                    .clickable {
-                        openInfo(
-                            title = "Notification Diagnostics",
-                            body = notifWorkingMsg,
-                        )
-                    }
-                    .padding(horizontal = 16.dp, vertical = 18.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_not_getting_notif),
-                    fontSize = 14.5.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = colors.textPrimary,
+                SettingsRowItem(
+                    icon = Icons.Outlined.Notifications,
+                    title = stringResource(R.string.settings_notif_prefs),
+                    onClick = { activeSheet = SettingsSheetType.NOTIF_PREFS },
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Test Now",
-                        fontSize = 14.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.textPrimary,
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = colors.textPrimary,
-                        modifier = Modifier.size(19.dp),
-                    )
-                }
-            }
+                SettingsRowItem(
+                    icon = Icons.Outlined.NotificationsActive,
+                    title = stringResource(R.string.settings_security_alert_list),
+                    onClick = {
+                        openInfo(
+                            title = "Security Alert List",
+                            body = "Emergency alert contacts configured for ${state.flatNumber}: Main Gate Security Desk & ${state.familyMembers.size} linked family member(s).",
+                        )
+                    },
+                )
+                SettingsRowItem(
+                    icon = Icons.Outlined.Description,
+                    title = stringResource(R.string.settings_feed_settings),
+                    onClick = {
+                        openInfo(
+                            title = "Feed Settings",
+                            body = "Society notices, polls, and neighbour posts are enabled for ${state.societyName}.",
+                        )
+                    },
+                )
 
-            Spacer(modifier = Modifier.height(14.dp))
+                SectionGapDivider(height = 8.dp)
 
-            SettingsRowItem(
-                icon = Icons.Outlined.Notifications,
-                title = stringResource(R.string.settings_notif_prefs),
-                onClick = { activeSheet = SettingsSheetType.NOTIF_PREFS },
-            )
-            SettingsRowItem(
-                icon = Icons.Outlined.NotificationsActive,
-                title = stringResource(R.string.settings_security_alert_list),
-                onClick = {
-                    openInfo(
-                        title = "Security Alert List",
-                        body = "Emergency alert contacts configured for ${state.flatNumber}: Main Gate Security Desk & ${state.familyMembers.size} linked family member(s).",
-                    )
-                },
-            )
-            SettingsRowItem(
-                icon = Icons.Outlined.Description,
-                title = stringResource(R.string.settings_feed_settings),
-                onClick = {
-                    openInfo(
-                        title = "Feed Settings",
-                        body = "Society notices, polls, and neighbour posts are enabled for ${state.societyName}.",
-                    )
-                },
-            )
+                // Purchases Section
+                SettingsSectionHeader(title = stringResource(R.string.settings_purchases))
+                SettingsRowItem(
+                    icon = Icons.Outlined.ShoppingBag,
+                    title = stringResource(R.string.settings_my_orders),
+                    onClick = {
+                        openInfo(
+                            title = "My Orders",
+                            body = "No active society store orders right now.",
+                        )
+                    },
+                )
+                SettingsRowItem(
+                    icon = Icons.Outlined.WorkspacePremium,
+                    title = stringResource(R.string.settings_my_plans),
+                    badgeText = state.planLabel,
+                    onClick = {
+                        openInfo(
+                            title = "My Plans",
+                            body = "Active plan: ${state.planLabel} (${state.societyName}).",
+                        )
+                    },
+                )
 
-            SectionGapDivider(height = 8.dp)
+                SectionGapDivider(height = 8.dp)
 
-            // Purchases Section
-            SettingsSectionHeader(title = stringResource(R.string.settings_purchases))
-            SettingsRowItem(
-                icon = Icons.Outlined.ShoppingBag,
-                title = stringResource(R.string.settings_my_orders),
-                onClick = {
-                    openInfo(
-                        title = "My Orders",
-                        body = "No active society store orders right now.",
-                    )
-                },
-            )
-            SettingsRowItem(
-                icon = Icons.Outlined.WorkspacePremium,
-                title = stringResource(R.string.settings_my_plans),
-                badgeText = state.planLabel,
-                onClick = {
-                    openInfo(
-                        title = "My Plans",
-                        body = "Active plan: ${state.planLabel} (${state.societyName}).",
-                    )
-                },
-            )
-
-            SectionGapDivider(height = 8.dp)
-
-            // Manage Flats Section
-            SettingsSectionHeader(title = stringResource(R.string.settings_manage_flats))
-            SettingsRowItem(
-                icon = Icons.Outlined.Home,
-                title = "${state.flatNumber}, ${state.societyName}",
-                badgeText = stringResource(R.string.settings_active),
-                badgeBg = colors.activeGreenBg,
-                badgeTextColor = colors.activeGreenText,
-                showChevron = false,
-                onClick = {},
-            )
-            state.extraFlats.forEach { extra ->
+                // Manage Flats Section
+                SettingsSectionHeader(title = stringResource(R.string.settings_manage_flats))
                 SettingsRowItem(
                     icon = Icons.Outlined.Home,
-                    title = "${extra.flatNumber}, ${extra.societyName}",
+                    title = "${state.flatNumber}, ${state.societyName}",
+                    badgeText = stringResource(R.string.settings_active),
+                    badgeBg = colors.activeGreenBg,
+                    badgeTextColor = colors.activeGreenText,
                     showChevron = false,
                     onClick = {},
                 )
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { activeSheet = SettingsSheetType.ADD_FLAT }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .border(1.2.dp, colors.textPrimary, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Add,
-                        contentDescription = null,
-                        tint = colors.textPrimary,
-                        modifier = Modifier.size(20.dp),
+                state.extraFlats.forEach { extra ->
+                    SettingsRowItem(
+                        icon = Icons.Outlined.Home,
+                        title = "${extra.flatNumber}, ${extra.societyName}",
+                        showChevron = false,
+                        onClick = {},
                     )
                 }
-                Spacer(modifier = Modifier.width(14.dp))
-                Text(
-                    text = stringResource(R.string.settings_add_flat),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Normal,
-                    color = colors.textPrimary,
-                )
-            }
-
-            SectionGapDivider(height = 8.dp)
-
-            // General Settings Section
-            SettingsSectionHeader(title = stringResource(R.string.settings_general))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
+                Row(
                     modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(colors.iconCircleBg),
-                    contentAlignment = Alignment.Center,
+                        .fillMaxWidth()
+                        .clickable { activeSheet = SettingsSheetType.ADD_FLAT }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.DarkMode,
-                        contentDescription = null,
-                        tint = colors.textPrimary,
-                        modifier = Modifier.size(20.dp),
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .border(1.2.dp, colors.textPrimary, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Add,
+                            contentDescription = null,
+                            tint = colors.textPrimary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Text(
+                        text = stringResource(R.string.settings_add_flat),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Normal,
+                        color = colors.textPrimary,
                     )
                 }
-                Spacer(modifier = Modifier.width(14.dp))
-                Text(
-                    text = stringResource(R.string.settings_dark_mode),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Normal,
-                    color = colors.textPrimary,
-                    modifier = Modifier.weight(1f),
-                )
-                Switch(
-                    checked = state.darkMode,
-                    onCheckedChange = onToggleDarkMode,
-                    colors = SwitchDefaults.colors(
-                        checkedTrackColor = colors.toggleDarkTeal,
-                        checkedThumbColor = Color.White,
-                    ),
-                )
-            }
 
-            SettingsRowItem(
-                icon = Icons.Outlined.SupportAgent,
-                title = stringResource(R.string.settings_support_feedback),
-                onClick = {
-                    openInfo(
-                        title = "Support & Feedback",
-                        body = "Need help with ${state.societyName}? Contact the management desk anytime.",
+                SectionGapDivider(height = 8.dp)
+
+                // General Settings Section
+                SettingsSectionHeader(title = stringResource(R.string.settings_general))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(colors.iconCircleBg),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.DarkMode,
+                            contentDescription = null,
+                            tint = colors.textPrimary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Text(
+                        text = stringResource(R.string.settings_dark_mode),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Normal,
+                        color = colors.textPrimary,
+                        modifier = Modifier.weight(1f),
                     )
-                },
-            )
-            SettingsRowItem(
-                icon = Icons.Outlined.Share,
-                title = stringResource(R.string.settings_tell_friend),
-                onClick = {
-                    shareText("Check out our gated community app for ${state.societyName}!")
-                },
-            )
+                    Switch(
+                        checked = state.darkMode,
+                        onCheckedChange = onToggleDarkMode,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = colors.toggleDarkTeal,
+                            checkedThumbColor = Color.White,
+                        ),
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(28.dp))
+                SettingsRowItem(
+                    icon = Icons.Outlined.SupportAgent,
+                    title = stringResource(R.string.settings_support_feedback),
+                    onClick = {
+                        openInfo(
+                            title = "Support & Feedback",
+                            body = "Need help with ${state.societyName}? Contact the management desk anytime.",
+                        )
+                    },
+                )
+                SettingsRowItem(
+                    icon = Icons.Outlined.Share,
+                    title = stringResource(R.string.settings_tell_friend),
+                    onClick = {
+                        shareText("Check out our gated community app for ${state.societyName}!")
+                    },
+                )
+
+                Spacer(modifier = Modifier.height(28.dp))
+            }
+        }
+
+        // Full-Screen Dimmed Resident QR Pop-Up Overlay
+        if (showQrPopup) {
+            ResidentQrPopupOverlay(
+                state = state,
+                onDismiss = { showQrPopup = false },
+            )
         }
     }
 
@@ -858,38 +869,6 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 when (activeSheet) {
-                    SettingsSheetType.QR_CODE -> {
-                        SheetHeaderRow(
-                            title = stringResource(R.string.sheet_qr_title),
-                            subtitle = stringResource(R.string.sheet_qr_sub),
-                        )
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.CenterHorizontally)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Color.White)
-                                .border(1.dp, colors.border, RoundedCornerShape(16.dp))
-                                .padding(18.dp),
-                        ) {
-                            QrCodeVectorCanvas(
-                                code = state.compactGateId(),
-                                modifier = Modifier.size(164.dp),
-                            )
-                        }
-                        Text(
-                            text = "${state.residentName} • #${state.compactGateId()}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = colors.textPrimary,
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                        )
-                        Text(
-                            text = "${state.flatNumber}, ${state.societyName}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.textSecondary,
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                        )
-                    }
-
                     SettingsSheetType.NOTIF_PREFS -> {
                         SheetHeaderRow(
                             title = stringResource(R.string.settings_notif_prefs),
@@ -983,6 +962,174 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun ResidentQrPopupOverlay(
+    state: DemoAppState,
+    onDismiss: () -> Unit,
+) {
+    val colors = MyGateThemeTokens.colors
+    val closeDesc = stringResource(R.string.cd_close)
+
+    // Formats "H H1901" as "H1901, H" to match the card layout
+    val qrFlatDisplay = remember(state.flatNumber) {
+        val parts = state.flatNumber.trim().split(Regex("\\s+"))
+        if (parts.size == 2) "${parts[1]}, ${parts[0]}" else state.flatNumber
+    }
+
+    val idPillBg = if (state.darkMode) colors.noticeBeige else Color(0xFFF3EFE6)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.45f))
+            .clickable(
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() },
+                onClick = onDismiss,
+            ),
+    ) {
+        // Floating white X close button at top-right
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .padding(top = 12.dp, end = 16.dp)
+                .size(40.dp)
+                .clip(CircleShape)
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = closeDesc,
+                    onClick = onDismiss,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Close,
+                contentDescription = closeDesc,
+                tint = Color.White,
+                modifier = Modifier.size(28.dp),
+            )
+        }
+
+        // Centered Resident QR Card
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = colors.surfaceCard,
+            shadowElevation = 12.dp,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .fillMaxWidth(0.84f)
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() },
+                    onClick = {},
+                ),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 26.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                SettingsPortraitAvatar(
+                    photoUri = state.avatarUri,
+                    size = 78.dp,
+                    modifier = Modifier.border(1.5.dp, colors.border, CircleShape),
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = state.residentName,
+                    fontSize = 17.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Outlined.Apartment,
+                        contentDescription = null,
+                        tint = colors.textSecondary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = qrFlatDisplay,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = colors.textSecondary,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Outlined.Home,
+                        contentDescription = null,
+                        tint = colors.textSecondary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = state.residentRole,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = colors.textSecondary,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(22.dp))
+
+                // Synthetic QR in clean white container for readability in both Light & Dark mode
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color.White)
+                        .padding(6.dp),
+                ) {
+                    QrCodeVectorCanvas(
+                        code = state.compactGateId(),
+                        modifier = Modifier.size(214.dp),
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(22.dp))
+
+                // Bottom RESIDENT ID warm beige pill
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(idPillBg)
+                        .padding(horizontal = 24.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.qr_resident_id_label),
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 0.8.sp,
+                        color = colors.textSecondary,
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = state.formattedGateIdWithSpace(),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textPrimary,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ThickBackArrowIcon(
     tint: Color,
     contentDescription: String,
@@ -1017,12 +1164,13 @@ private fun ThickBackArrowIcon(
 @Composable
 private fun SettingsPortraitAvatar(
     photoUri: String?,
+    size: Dp = 72.dp,
     modifier: Modifier = Modifier,
 ) {
     val photoDesc = stringResource(R.string.cd_profile_photo)
     Box(
         modifier = modifier
-            .size(72.dp)
+            .size(size)
             .clip(CircleShape)
             .background(Color(0xFFECEAE6)),
         contentAlignment = Alignment.Center,
@@ -1040,8 +1188,8 @@ private fun SettingsPortraitAvatar(
                     .fillMaxSize()
                     .semantics { contentDescription = photoDesc },
             ) {
-                val w = size.width
-                val h = size.height
+                val w = this.size.width
+                val h = this.size.height
 
                 // Studio backdrop
                 drawCircle(color = Color(0xFFECEAE6))
@@ -1112,7 +1260,6 @@ private fun OutlinedGroupIcon(tint: Color) {
         val s = size.minDimension / 24f
         val stroke = Stroke(width = 1.7.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-        // Front person head & shoulders
         drawCircle(
             color = tint,
             radius = 3.6f * s,
@@ -1126,7 +1273,6 @@ private fun OutlinedGroupIcon(tint: Color) {
         }
         drawPath(path = frontBody, color = tint, style = stroke)
 
-        // Second person peeking behind on the right
         drawArc(
             color = tint,
             startAngle = -110f,
@@ -1150,7 +1296,6 @@ private fun OutlinedPawIcon(tint: Color) {
         val s = size.minDimension / 24f
         val stroke = Stroke(width = 1.55.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-        // 4 outlined toe pads
         drawOval(
             color = tint,
             topLeft = Offset(4.0f * s, 8.2f * s),
@@ -1176,7 +1321,6 @@ private fun OutlinedPawIcon(tint: Color) {
             style = stroke,
         )
 
-        // Outlined main palm pad
         val palm = Path().apply {
             moveTo(12.0f * s, 11.4f * s)
             cubicTo(9.2f * s, 11.4f * s, 6.6f * s, 13.8f * s, 6.6f * s, 16.4f * s)
@@ -1239,15 +1383,12 @@ private fun CompletionRing(percent: Int) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokePx = 1.9.dp.toPx()
             val radius = (size.minDimension - strokePx) / 2f
-            // Pale pink interior fill
             drawCircle(color = colors.progressRingBg, radius = radius)
-            // Subtle full-circle track
             drawCircle(
                 color = colors.progressTrack,
                 radius = radius,
                 style = Stroke(width = strokePx),
             )
-            // Thin coral-red ~33% progress arc
             drawArc(
                 color = colors.badgeRed,
                 startAngle = -90f,
