@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -24,17 +26,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ShoppingBag
@@ -45,7 +44,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -65,12 +63,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -79,13 +86,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.demo.mygate.R
-import com.demo.mygate.components.ProfileAvatar
 import com.demo.mygate.components.QrCodeVectorCanvas
 import com.demo.mygate.components.SectionGapDivider
 import com.demo.mygate.components.SettingsRowItem
 import com.demo.mygate.components.SheetHeaderRow
-import com.demo.mygate.components.SimpleBackTopBar
 import com.demo.mygate.models.DemoAppState
 import com.demo.mygate.theme.MyGateThemeTokens
 
@@ -112,7 +118,7 @@ fun SettingsScreen(
     val colors = MyGateThemeTokens.colors
     val context = LocalContext.current
 
-    // Secret 5-tap gesture tracker on the profile avatar
+    // Secret 5-tap gesture tracker on the profile photo
     var avatarTapCount by remember { mutableIntStateOf(0) }
     var lastAvatarTapMs by remember { mutableLongStateOf(0L) }
 
@@ -125,6 +131,7 @@ fun SettingsScreen(
 
     val shareSubject = stringResource(R.string.settings_share_address_subject)
     val notifWorkingMsg = stringResource(R.string.alert_notif_ok)
+    val backDesc = stringResource(R.string.cd_back)
 
     fun openInfo(title: String, body: String) {
         infoTitle = title
@@ -146,52 +153,70 @@ fun SettingsScreen(
             .fillMaxSize()
             .background(colors.surfaceCard),
     ) {
-        SimpleBackTopBar(
-            title = stringResource(R.string.settings_title),
-            onBack = onBack,
-            trailingContent = {
-                IconButton(
-                    onClick = {
-                        openInfo(
-                            title = "Help & Support",
-                            body = "Need help with ${state.societyName}? Contact the society helpdesk or gate security anytime.",
-                        )
-                    },
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
-                        contentDescription = stringResource(R.string.settings_support_feedback),
-                        tint = colors.textPrimary,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            },
-        )
+        // Top App Bar: thicker back arrow, wider gap, ~21sp SemiBold title, no right icon
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.surfaceCard)
+                .statusBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = backDesc,
+                        onClick = onBack,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                ThickBackArrowIcon(
+                    tint = colors.textPrimary,
+                    contentDescription = backDesc,
+                )
+            }
+            Spacer(modifier = Modifier.width(14.dp))
+            Text(
+                text = stringResource(R.string.settings_title),
+                fontSize = 21.sp,
+                lineHeight = 26.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState()),
         ) {
-            // Ad-Supported plan strip
+            // Society Plan Banner (taller padding, #222222 text, #111111 SemiBold underlined Learn more)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(colors.planStripBg)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(R.string.settings_ad_plan_banner),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textPrimary,
+                    fontSize = 13.5.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = Color(0xFF222222),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.settings_learn_more),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = colors.textPrimary,
+                    fontSize = 13.5.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textStrongBlack,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable {
                         openInfo(
@@ -202,17 +227,15 @@ fun SettingsScreen(
                 )
             }
 
-            // Profile Header Row (Tap avatar 5 times quickly to open Hidden Demo Customizer)
+            // Profile Header (72dp circular photo + 5-tap secret trigger, 18.5sp SemiBold name, larger ID pill & matching QR tile)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 18.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ProfileAvatar(
+                SettingsPortraitAvatar(
                     photoUri = state.avatarUri,
-                    name = state.residentName,
-                    size = 66.dp,
                     modifier = Modifier.clickable(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() },
@@ -231,33 +254,36 @@ fun SettingsScreen(
                     },
                 )
 
-                Spacer(modifier = Modifier.width(14.dp))
+                Spacer(modifier = Modifier.width(16.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = state.residentName,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Normal,
+                        fontSize = 18.5.sp,
+                        lineHeight = 23.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val formattedId = state.formattedGateIdWithSpace()
                         val idAnnotatedText = buildAnnotatedString {
                             withStyle(
                                 SpanStyle(
                                     fontWeight = FontWeight.Normal,
-                                    color = colors.textPrimary,
+                                    fontSize = 13.5.sp,
+                                    color = Color(0xFF222222),
                                 ),
                             ) {
                                 append("mygate ID ")
                             }
                             withStyle(
                                 SpanStyle(
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colors.textPrimary,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    color = colors.textStrongBlack,
                                 ),
                             ) {
                                 append(formattedId)
@@ -266,6 +292,7 @@ fun SettingsScreen(
 
                         Row(
                             modifier = Modifier
+                                .height(40.dp)
                                 .clip(RoundedCornerShape(22.dp))
                                 .background(colors.idPillGrey)
                                 .clickable {
@@ -274,27 +301,24 @@ fun SettingsScreen(
                                         body = "Share ID $formattedId with guards or delivery partners for quick gate verification.",
                                     )
                                 }
-                                .padding(horizontal = 14.dp, vertical = 7.dp),
+                                .padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                text = idAnnotatedText,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
+                            Text(text = idAnnotatedText)
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
                                 imageVector = Icons.Outlined.Info,
                                 contentDescription = stringResource(R.string.cd_info),
                                 tint = colors.textPrimary,
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(19.dp),
                             )
                         }
 
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(12.dp))
 
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(40.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(colors.idPillGrey)
                                 .clickable { activeSheet = SettingsSheetType.QR_CODE },
@@ -304,21 +328,19 @@ fun SettingsScreen(
                                 imageVector = Icons.Outlined.QrCode2,
                                 contentDescription = stringResource(R.string.cd_qr_code),
                                 tint = colors.textPrimary,
-                                modifier = Modifier.size(21.dp),
+                                modifier = Modifier.size(24.dp),
                             )
                         }
                     }
                 }
             }
 
-            HorizontalDivider(color = colors.hairlineDivider, thickness = 0.8.dp)
-
-            // Profile Completion Row
+            // Uninterrupted white space between Profile Header and 33% Completion Row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onOpenViewProfile)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CompletionRing(percent = state.profileCompletion)
@@ -326,39 +348,44 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.settings_complete_profile_title),
-                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 13.5.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.Normal,
                         color = colors.textSecondary,
                     )
                     Text(
                         text = stringResource(R.string.settings_complete_profile_sub),
-                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 13.5.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.Normal,
                         color = colors.textSecondary,
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(R.string.settings_view_profile),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.textPrimary,
                     )
-                    Spacer(modifier = Modifier.width(2.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = colors.textPrimary,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(19.dp),
                     )
                 }
             }
 
-            SectionGapDivider()
+            // Thick 8dp full-width section divider
+            SectionGapDivider(height = 8.dp)
 
             // Household Section
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 18.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -366,17 +393,12 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Outlined.Groups,
-                            contentDescription = null,
-                            tint = colors.textPrimary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        OutlinedGroupIcon(tint = colors.textPrimary)
+                        Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = stringResource(R.string.settings_household),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary,
                         )
                     }
@@ -389,22 +411,23 @@ fun SettingsScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.settings_manage),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.5.sp,
+                            fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary,
                         )
+                        Spacer(modifier = Modifier.width(3.dp))
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
                             tint = colors.textPrimary,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(19.dp),
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Family + Pets cards side-by-side
+                // Family + Pets cards side-by-side (11dp radius, taller cards)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -416,58 +439,77 @@ fun SettingsScreen(
                         stringResource(R.string.settings_members_count, memberCount)
                     }
 
+                    // Family Card: white fill, solid #E0E0E0 border, overlapping grey circles + yellow +
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
-                            .border(1.dp, colors.border, RoundedCornerShape(14.dp))
+                            .heightIn(min = 84.dp)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(colors.surfaceCard)
+                            .border(1.dp, colors.border, RoundedCornerShape(11.dp))
                             .clickable(onClick = onOpenHousehold)
-                            .padding(12.dp),
+                            .padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.settings_family),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Normal,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = colors.textPrimary,
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = membersLabel,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.textSecondary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Normal,
+                                color = Color(0xFF666666),
                             )
                         }
-                        Box(contentAlignment = Alignment.BottomEnd) {
+                        Box(
+                            modifier = Modifier.padding(start = 10.dp),
+                            contentAlignment = Alignment.BottomEnd,
+                        ) {
+                            // Darker shaded grey circle peeking from behind on the left
                             Box(
                                 modifier = Modifier
-                                    .size(42.dp)
+                                    .offset(x = (-10).dp)
+                                    .size(44.dp)
                                     .clip(CircleShape)
-                                    .background(colors.iconCircleBg),
+                                    .background(Color(0xFFBDBDBD)),
+                            )
+                            // Light-grey filled foreground circle with single-person outline icon
+                            Box(
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFEAEAEA)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Person,
                                     contentDescription = null,
                                     tint = colors.textPrimary,
-                                    modifier = Modifier.size(22.dp),
+                                    modifier = Modifier.size(23.dp),
                                 )
                             }
                             YellowPlusDot()
                         }
                     }
 
-                    val borderColor = colors.border
+                    // Pets Card: cool light grey #F4F6F8 fill, dashed #C8CED4 border, bold + Add, outlined paw on #E6EBEF
+                    val dashedColor = colors.petsDashedBorder
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
+                            .heightIn(min = 84.dp)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(colors.petsCardBg)
                             .drawBehind {
                                 drawRoundRect(
-                                    color = borderColor,
-                                    cornerRadius = CornerRadius(14.dp.toPx()),
+                                    color = dashedColor,
+                                    cornerRadius = CornerRadius(11.dp.toPx()),
                                     style = Stroke(
                                         width = 1.2.dp.toPx(),
                                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f),
@@ -475,43 +517,38 @@ fun SettingsScreen(
                                 )
                             }
                             .clickable(onClick = onOpenHousehold)
-                            .padding(12.dp),
+                            .padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.settings_pets),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Normal,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = colors.textPrimary,
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = if (state.pets.isEmpty()) {
                                     stringResource(R.string.action_add)
                                 } else {
                                     "${state.pets.size} pet(s)"
                                 },
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
                                 color = colors.textPrimary,
                             )
                         }
                         Box(contentAlignment = Alignment.BottomEnd) {
                             Box(
                                 modifier = Modifier
-                                    .size(42.dp)
+                                    .size(46.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(colors.iconCircleBg),
+                                    .background(colors.petsBadgeBg),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Pets,
-                                    contentDescription = null,
-                                    tint = colors.textPrimary,
-                                    modifier = Modifier.size(22.dp),
-                                )
+                                OutlinedPawIcon(tint = colors.textPrimary)
                             }
                             YellowPlusDot()
                         }
@@ -520,23 +557,25 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // My Address Card with hairline divider matching screenshot
+                // My Address Card: curved forward arrow + edge-to-edge thin horizontal divider + legible #555555 address
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .border(1.dp, colors.border, RoundedCornerShape(14.dp))
-                        .padding(14.dp),
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(colors.surfaceCard)
+                        .border(1.dp, colors.border, RoundedCornerShape(11.dp)),
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = stringResource(R.string.settings_my_address),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Normal,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
                             color = colors.textPrimary,
                         )
                         Row(
@@ -548,41 +587,60 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.settings_share),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Normal,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = colors.textPrimary,
                             )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.Outlined.Share,
-                                contentDescription = stringResource(R.string.cd_share),
+                            Spacer(modifier = Modifier.width(6.dp))
+                            CurvedShareArrowIcon(
                                 tint = colors.textPrimary,
-                                modifier = Modifier.size(16.dp),
+                                contentDescription = stringResource(R.string.cd_share),
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    HorizontalDivider(color = colors.hairlineDivider, thickness = 0.8.dp)
-                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Edge-to-edge thin horizontal divider inside the card
+                    HorizontalDivider(
+                        color = colors.hairlineDivider,
+                        thickness = 1.dp,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
                     Text(
                         text = state.fullAddress,
-                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 13.5.sp,
+                        lineHeight = 20.sp,
+                        fontWeight = FontWeight.Normal,
                         color = colors.textSecondary,
-                        lineHeight = 19.sp,
+                        modifier = Modifier.padding(
+                            start = 14.dp,
+                            end = 14.dp,
+                            top = 12.dp,
+                            bottom = 16.dp,
+                        ),
                     )
                 }
             }
 
-            SectionGapDivider()
+            // Thick 8dp full-width section divider above Security & Notifications
+            SectionGapDivider(height = 8.dp)
 
             // Security & Notifications Section
-            SettingsSectionHeader(title = stringResource(R.string.settings_security_notifications))
+            Text(
+                text = stringResource(R.string.settings_security_notifications),
+                fontSize = 17.5.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight.Normal,
+                color = colors.sectionHeaderGrey,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 14.dp),
+            )
 
+            // Flat uniform warm pale beige-grey #E9EBE5 banner (no gradient, no gesture bar overlap)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(colors.noticeBeige)
                     .clickable {
                         openInfo(
@@ -590,25 +648,34 @@ fun SettingsScreen(
                             body = notifWorkingMsg,
                         )
                     }
-                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 18.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(R.string.settings_not_getting_notif),
-                    style = MaterialTheme.typography.bodyMedium,
+                    fontSize = 14.5.sp,
                     fontWeight = FontWeight.Normal,
                     color = colors.textPrimary,
                 )
-                Text(
-                    text = stringResource(R.string.settings_test_now),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = colors.textPrimary,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "Test Now",
+                        fontSize = 14.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textPrimary,
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = colors.textPrimary,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             SettingsRowItem(
                 icon = Icons.Outlined.Notifications,
@@ -636,7 +703,7 @@ fun SettingsScreen(
                 },
             )
 
-            SectionGapDivider()
+            SectionGapDivider(height = 8.dp)
 
             // Purchases Section
             SettingsSectionHeader(title = stringResource(R.string.settings_purchases))
@@ -662,7 +729,7 @@ fun SettingsScreen(
                 },
             )
 
-            SectionGapDivider()
+            SectionGapDivider(height = 8.dp)
 
             // Manage Flats Section
             SettingsSectionHeader(title = stringResource(R.string.settings_manage_flats))
@@ -713,7 +780,7 @@ fun SettingsScreen(
                 )
             }
 
-            SectionGapDivider()
+            SectionGapDivider(height = 8.dp)
 
             // General Settings Section
             SettingsSectionHeader(title = stringResource(R.string.settings_general))
@@ -916,14 +983,248 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun ThickBackArrowIcon(
+    tint: Color,
+    contentDescription: String,
+) {
+    Canvas(
+        modifier = Modifier
+            .size(24.dp)
+            .semantics { this.contentDescription = contentDescription },
+    ) {
+        val s = size.minDimension / 24f
+        val stroke = Stroke(
+            width = 2.2.dp.toPx(),
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(20f * s, 12f * s),
+            end = Offset(5f * s, 12f * s),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+        val chevron = Path().apply {
+            moveTo(11.5f * s, 5.5f * s)
+            lineTo(5f * s, 12f * s)
+            lineTo(11.5f * s, 18.5f * s)
+        }
+        drawPath(path = chevron, color = tint, style = stroke)
+    }
+}
+
+@Composable
+private fun SettingsPortraitAvatar(
+    photoUri: String?,
+    modifier: Modifier = Modifier,
+) {
+    val photoDesc = stringResource(R.string.cd_profile_photo)
+    Box(
+        modifier = modifier
+            .size(72.dp)
+            .clip(CircleShape)
+            .background(Color(0xFFECEAE6)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (!photoUri.isNullOrBlank()) {
+            AsyncImage(
+                model = photoUri,
+                contentDescription = photoDesc,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .semantics { contentDescription = photoDesc },
+            ) {
+                val w = size.width
+                val h = size.height
+
+                // Studio backdrop
+                drawCircle(color = Color(0xFFECEAE6))
+
+                // Neck
+                drawRect(
+                    color = Color(0xFFD5A07D),
+                    topLeft = Offset(w * 0.41f, h * 0.56f),
+                    size = Size(w * 0.18f, h * 0.18f),
+                )
+
+                // Dark tailored jacket shoulders
+                val shoulders = Path().apply {
+                    moveTo(w * 0.12f, h * 1.02f)
+                    quadraticTo(w * 0.16f, h * 0.72f, w * 0.38f, h * 0.70f)
+                    lineTo(w * 0.50f, h * 0.86f)
+                    lineTo(w * 0.62f, h * 0.70f)
+                    quadraticTo(w * 0.84f, h * 0.72f, w * 0.88f, h * 1.02f)
+                    close()
+                }
+                drawPath(path = shoulders, color = Color(0xFF1A1D21))
+
+                // White shirt collar V-neck
+                val shirt = Path().apply {
+                    moveTo(w * 0.38f, h * 0.70f)
+                    lineTo(w * 0.50f, h * 0.86f)
+                    lineTo(w * 0.62f, h * 0.70f)
+                    close()
+                }
+                drawPath(path = shirt, color = Color(0xFFF8FAFC))
+
+                // Head
+                drawOval(
+                    color = Color(0xFFE0AC89),
+                    topLeft = Offset(w * 0.33f, h * 0.25f),
+                    size = Size(w * 0.34f, h * 0.38f),
+                )
+
+                // Hair
+                val hair = Path().apply {
+                    moveTo(w * 0.33f, h * 0.40f)
+                    quadraticTo(w * 0.31f, h * 0.18f, w * 0.50f, h * 0.18f)
+                    quadraticTo(w * 0.69f, h * 0.18f, w * 0.67f, h * 0.40f)
+                    quadraticTo(w * 0.62f, h * 0.28f, w * 0.50f, h * 0.29f)
+                    quadraticTo(w * 0.38f, h * 0.28f, w * 0.33f, h * 0.40f)
+                    close()
+                }
+                drawPath(path = hair, color = Color(0xFF1B1B1E))
+
+                // Beard & jawline contour
+                val beard = Path().apply {
+                    moveTo(w * 0.34f, h * 0.44f)
+                    quadraticTo(w * 0.36f, h * 0.63f, w * 0.50f, h * 0.63f)
+                    quadraticTo(w * 0.64f, h * 0.63f, w * 0.66f, h * 0.44f)
+                    quadraticTo(w * 0.61f, h * 0.56f, w * 0.50f, h * 0.56f)
+                    quadraticTo(w * 0.39f, h * 0.56f, w * 0.34f, h * 0.44f)
+                    close()
+                }
+                drawPath(path = beard, color = Color(0xFF232226))
+            }
+        }
+    }
+}
+
+@Composable
+private fun OutlinedGroupIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(24.dp)) {
+        val s = size.minDimension / 24f
+        val stroke = Stroke(width = 1.7.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+        // Front person head & shoulders
+        drawCircle(
+            color = tint,
+            radius = 3.6f * s,
+            center = Offset(9.5f * s, 8.2f * s),
+            style = stroke,
+        )
+        val frontBody = Path().apply {
+            moveTo(3.2f * s, 19.5f * s)
+            quadraticTo(3.2f * s, 14.5f * s, 9.5f * s, 14.5f * s)
+            quadraticTo(15.8f * s, 14.5f * s, 15.8f * s, 19.5f * s)
+        }
+        drawPath(path = frontBody, color = tint, style = stroke)
+
+        // Second person peeking behind on the right
+        drawArc(
+            color = tint,
+            startAngle = -110f,
+            sweepAngle = 210f,
+            useCenter = false,
+            topLeft = Offset(13.2f * s, 5.4f * s),
+            size = Size(6.2f * s, 6.2f * s),
+            style = stroke,
+        )
+        val backBody = Path().apply {
+            moveTo(16.6f * s, 14.8f * s)
+            quadraticTo(20.8f * s, 15.2f * s, 21.2f * s, 19.5f * s)
+        }
+        drawPath(path = backBody, color = tint, style = stroke)
+    }
+}
+
+@Composable
+private fun OutlinedPawIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(26.dp)) {
+        val s = size.minDimension / 24f
+        val stroke = Stroke(width = 1.55.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+        // 4 outlined toe pads
+        drawOval(
+            color = tint,
+            topLeft = Offset(4.0f * s, 8.2f * s),
+            size = Size(3.2f * s, 4.2f * s),
+            style = stroke,
+        )
+        drawOval(
+            color = tint,
+            topLeft = Offset(7.8f * s, 4.6f * s),
+            size = Size(3.3f * s, 4.4f * s),
+            style = stroke,
+        )
+        drawOval(
+            color = tint,
+            topLeft = Offset(12.9f * s, 4.6f * s),
+            size = Size(3.3f * s, 4.4f * s),
+            style = stroke,
+        )
+        drawOval(
+            color = tint,
+            topLeft = Offset(16.8f * s, 8.2f * s),
+            size = Size(3.2f * s, 4.2f * s),
+            style = stroke,
+        )
+
+        // Outlined main palm pad
+        val palm = Path().apply {
+            moveTo(12.0f * s, 11.4f * s)
+            cubicTo(9.2f * s, 11.4f * s, 6.6f * s, 13.8f * s, 6.6f * s, 16.4f * s)
+            cubicTo(6.6f * s, 18.4f * s, 8.4f * s, 19.4f * s, 10.2f * s, 18.8f * s)
+            quadraticTo(12.0f * s, 18.2f * s, 13.8f * s, 18.8f * s)
+            cubicTo(15.6f * s, 19.4f * s, 17.4f * s, 18.4f * s, 17.4f * s, 16.4f * s)
+            cubicTo(17.4f * s, 13.8f * s, 14.8f * s, 11.4f * s, 12.0f * s, 11.4f * s)
+            close()
+        }
+        drawPath(path = palm, color = tint, style = stroke)
+    }
+}
+
+@Composable
+private fun CurvedShareArrowIcon(
+    tint: Color,
+    contentDescription: String,
+) {
+    Canvas(
+        modifier = Modifier
+            .size(18.dp)
+            .semantics { this.contentDescription = contentDescription },
+    ) {
+        val s = size.minDimension / 24f
+        val stroke = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val path = Path().apply {
+            moveTo(14f * s, 5f * s)
+            lineTo(21f * s, 12f * s)
+            lineTo(14f * s, 19f * s)
+            lineTo(14f * s, 14.8f * s)
+            cubicTo(8.5f * s, 14.8f * s, 5.2f * s, 16.5f * s, 3f * s, 20f * s)
+            cubicTo(4.2f * s, 13.5f * s, 7.8f * s, 9.5f * s, 14f * s, 9.2f * s)
+            close()
+        }
+        drawPath(path = path, color = tint, style = stroke)
+    }
+}
+
+@Composable
 private fun SettingsSectionHeader(title: String) {
     val colors = MyGateThemeTokens.colors
     Text(
         text = title,
-        style = MaterialTheme.typography.titleMedium,
+        fontSize = 17.5.sp,
+        lineHeight = 22.sp,
         fontWeight = FontWeight.Normal,
         color = colors.sectionHeaderGrey,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 10.dp),
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 12.dp),
     )
 }
 
@@ -932,23 +1233,33 @@ private fun CompletionRing(percent: Int) {
     val colors = MyGateThemeTokens.colors
     val sweep = (percent.coerceIn(0, 100) / 100f) * 360f
     Box(
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(50.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(color = colors.progressRingBg)
+            val strokePx = 1.9.dp.toPx()
+            val radius = (size.minDimension - strokePx) / 2f
+            // Pale pink interior fill
+            drawCircle(color = colors.progressRingBg, radius = radius)
+            // Subtle full-circle track
+            drawCircle(
+                color = colors.progressTrack,
+                radius = radius,
+                style = Stroke(width = strokePx),
+            )
+            // Thin coral-red ~33% progress arc
             drawArc(
                 color = colors.badgeRed,
                 startAngle = -90f,
                 sweepAngle = sweep,
                 useCenter = false,
-                style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round),
+                style = Stroke(width = strokePx, cap = StrokeCap.Round),
             )
         }
         Text(
             text = "${percent.coerceIn(0, 100)}%",
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
             color = colors.badgeRed,
         )
     }
@@ -962,14 +1273,13 @@ private fun YellowPlusDot() {
             .offset(x = 3.dp, y = 3.dp)
             .size(18.dp)
             .clip(CircleShape)
-            .background(colors.viewMoreYellow)
-            .border(1.5.dp, colors.surfaceCard, CircleShape),
+            .background(colors.viewMoreYellow),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = Icons.Outlined.Add,
             contentDescription = null,
-            tint = Color(0xFF141A1A),
+            tint = colors.textStrongBlack,
             modifier = Modifier.size(12.dp),
         )
     }
