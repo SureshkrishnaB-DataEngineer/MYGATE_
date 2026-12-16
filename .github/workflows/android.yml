@@ -13,6 +13,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Bundle Plus Jakarta Sans font
+        run: |
+          mkdir -p app/src/main/res/font
+          curl -fL "https://raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/PlusJakartaSans%5Bwght%5D.ttf" -o app/src/main/res/font/plus_jakarta_sans.ttf || \
+          curl -fL "https://raw.githubusercontent.com/tokotype/PlusJakartaSans/master/fonts/ttf/PlusJakartaSans-Regular.ttf" -o app/src/main/res/font/plus_jakarta_sans.ttf
+          ls -lh app/src/main/res/font/plus_jakarta_sans.ttf
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -55,3 +62,4 @@ jobs:
           name: mygate-demo-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: ignore
+# END OF FILE

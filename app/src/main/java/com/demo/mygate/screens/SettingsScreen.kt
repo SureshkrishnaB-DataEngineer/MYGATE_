@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Description
@@ -44,6 +45,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -69,9 +71,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.demo.mygate.R
@@ -144,6 +149,23 @@ fun SettingsScreen(
         SimpleBackTopBar(
             title = stringResource(R.string.settings_title),
             onBack = onBack,
+            trailingContent = {
+                IconButton(
+                    onClick = {
+                        openInfo(
+                            title = "Help & Support",
+                            body = "Need help with ${state.societyName}? Contact the society helpdesk or gate security anytime.",
+                        )
+                    },
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+                        contentDescription = stringResource(R.string.settings_support_feedback),
+                        tint = colors.textPrimary,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            },
         )
 
         Column(
@@ -155,26 +177,26 @@ fun SettingsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(colors.sectionGapBg)
+                    .background(colors.planStripBg)
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(R.string.settings_ad_plan_banner),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = colors.textPrimary,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.settings_learn_more),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = colors.textPrimary,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable {
                         openInfo(
                             title = state.planLabel,
-                            body = "${state.societyName} is currently on the${state.planLabel} community plan.",
+                            body = "${state.societyName} is currently on the ${state.planLabel} community plan.",
                         )
                     },
                 )
@@ -190,7 +212,7 @@ fun SettingsScreen(
                 ProfileAvatar(
                     photoUri = state.avatarUri,
                     name = state.residentName,
-                    size = 68.dp,
+                    size = 66.dp,
                     modifier = Modifier.clickable(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() },
@@ -215,36 +237,51 @@ fun SettingsScreen(
                     Text(
                         text = state.residentName,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.Normal,
                         color = colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val formattedId = state.formattedGateIdWithSpace()
+                        val idAnnotatedText = buildAnnotatedString {
+                            withStyle(
+                                SpanStyle(
+                                    fontWeight = FontWeight.Normal,
+                                    color = colors.textPrimary,
+                                ),
+                            ) {
+                                append("mygate ID ")
+                            }
+                            withStyle(
+                                SpanStyle(
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.textPrimary,
+                                ),
+                            ) {
+                                append(formattedId)
+                            }
+                        }
+
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(22.dp))
                                 .background(colors.idPillGrey)
                                 .clickable {
                                     openInfo(
                                         title = "MyGate Resident ID",
-                                        body = "Share ID ${state.formattedGateIdWithSpace()} with guards or delivery partners for quick gate verification.",
+                                        body = "Share ID $formattedId with guards or delivery partners for quick gate verification.",
                                     )
                                 }
                                 .padding(horizontal = 14.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = stringResource(
-                                    R.string.settings_mygate_id_format,
-                                    state.formattedGateIdWithSpace(),
-                                ),
+                                text = idAnnotatedText,
                                 style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.textPrimary,
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Icon(
                                 imageVector = Icons.Outlined.Info,
                                 contentDescription = stringResource(R.string.cd_info),
@@ -267,14 +304,14 @@ fun SettingsScreen(
                                 imageVector = Icons.Outlined.QrCode2,
                                 contentDescription = stringResource(R.string.cd_qr_code),
                                 tint = colors.textPrimary,
-                                modifier = Modifier.size(22.dp),
+                                modifier = Modifier.size(21.dp),
                             )
                         }
                     }
                 }
             }
 
-            HorizontalDivider(color = colors.border, thickness = 0.7.dp)
+            HorizontalDivider(color = colors.hairlineDivider, thickness = 0.8.dp)
 
             // Profile Completion Row
             Row(
@@ -289,12 +326,12 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.settings_complete_profile_title),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
                     )
                     Text(
                         text = stringResource(R.string.settings_complete_profile_sub),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
                     )
                 }
@@ -302,7 +339,7 @@ fun SettingsScreen(
                     Text(
                         text = stringResource(R.string.settings_view_profile),
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         color = colors.textPrimary,
                     )
                     Spacer(modifier = Modifier.width(2.dp))
@@ -339,6 +376,7 @@ fun SettingsScreen(
                         Text(
                             text = stringResource(R.string.settings_household),
                             style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
                             color = colors.textPrimary,
                         )
                     }
@@ -352,7 +390,7 @@ fun SettingsScreen(
                         Text(
                             text = stringResource(R.string.settings_manage),
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Medium,
                             color = colors.textPrimary,
                         )
                         Icon(
@@ -370,8 +408,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) 
-                {
+                ) {
                     val memberCount = state.familyMembers.size
                     val membersLabel = if (memberCount == 1) {
                         stringResource(R.string.settings_member_single, memberCount)
@@ -393,6 +430,7 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.settings_family),
                                 style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Normal,
                                 color = colors.textPrimary,
                             )
                             Spacer(modifier = Modifier.height(2.dp))
@@ -420,6 +458,7 @@ fun SettingsScreen(
                             YellowPlusDot()
                         }
                     }
+
                     val borderColor = colors.border
                     Row(
                         modifier = Modifier
@@ -444,6 +483,7 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.settings_pets),
                                 style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Normal,
                                 color = colors.textPrimary,
                             )
                             Spacer(modifier = Modifier.height(2.dp))
@@ -454,7 +494,7 @@ fun SettingsScreen(
                                     "${state.pets.size} pet(s)"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Medium,
                                 color = colors.textPrimary,
                             )
                         }
@@ -480,7 +520,7 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // My Address Card
+                // My Address Card with hairline divider matching screenshot
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -496,6 +536,7 @@ fun SettingsScreen(
                         Text(
                             text = stringResource(R.string.settings_my_address),
                             style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Normal,
                             color = colors.textPrimary,
                         )
                         Row(
@@ -508,7 +549,7 @@ fun SettingsScreen(
                             Text(
                                 text = stringResource(R.string.settings_share),
                                 style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
+                                fontWeight = FontWeight.Normal,
                                 color = colors.textPrimary,
                             )
                             Spacer(modifier = Modifier.width(4.dp))
@@ -520,12 +561,14 @@ fun SettingsScreen(
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
+                    HorizontalDivider(color = colors.hairlineDivider, thickness = 0.8.dp)
+                    Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = state.fullAddress,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
-                        lineHeight = 20.sp,
+                        lineHeight = 19.sp,
                     )
                 }
             }
@@ -554,13 +597,13 @@ fun SettingsScreen(
                 Text(
                     text = stringResource(R.string.settings_not_getting_notif),
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Normal,
                     color = colors.textPrimary,
                 )
                 Text(
                     text = stringResource(R.string.settings_test_now),
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     color = colors.textPrimary,
                 )
             }
@@ -625,7 +668,7 @@ fun SettingsScreen(
             SettingsSectionHeader(title = stringResource(R.string.settings_manage_flats))
             SettingsRowItem(
                 icon = Icons.Outlined.Home,
-                title = "${state.flatNumber},${state.societyName}",
+                title = "${state.flatNumber}, ${state.societyName}",
                 badgeText = stringResource(R.string.settings_active),
                 badgeBg = colors.activeGreenBg,
                 badgeTextColor = colors.activeGreenText,
@@ -635,7 +678,7 @@ fun SettingsScreen(
             state.extraFlats.forEach { extra ->
                 SettingsRowItem(
                     icon = Icons.Outlined.Home,
-                    title = "${extra.flatNumber},${extra.societyName}",
+                    title = "${extra.flatNumber}, ${extra.societyName}",
                     showChevron = false,
                     onClick = {},
                 )
@@ -665,7 +708,7 @@ fun SettingsScreen(
                 Text(
                     text = stringResource(R.string.settings_add_flat),
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Normal,
                     color = colors.textPrimary,
                 )
             }
@@ -699,7 +742,7 @@ fun SettingsScreen(
                 Text(
                     text = stringResource(R.string.settings_dark_mode),
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Normal,
                     color = colors.textPrimary,
                     modifier = Modifier.weight(1f),
                 )
@@ -773,7 +816,7 @@ fun SettingsScreen(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                         )
                         Text(
-                            text = "${state.flatNumber},${state.societyName}",
+                            text = "${state.flatNumber}, ${state.societyName}",
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.textSecondary,
                             modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -878,8 +921,8 @@ private fun SettingsSectionHeader(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Medium,
-        color = colors.textSecondary,
+        fontWeight = FontWeight.Normal,
+        color = colors.sectionHeaderGrey,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 10.dp),
     )
 }
@@ -899,13 +942,13 @@ private fun CompletionRing(percent: Int) {
                 startAngle = -90f,
                 sweepAngle = sweep,
                 useCenter = false,
-                style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+                style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round),
             )
         }
         Text(
             text = "${percent.coerceIn(0, 100)}%",
             fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = colors.badgeRed,
         )
     }
@@ -926,7 +969,7 @@ private fun YellowPlusDot() {
         Icon(
             imageVector = Icons.Outlined.Add,
             contentDescription = null,
-            tint = Color(0xFF111827),
+            tint = Color(0xFF141A1A),
             modifier = Modifier.size(12.dp),
         )
     }

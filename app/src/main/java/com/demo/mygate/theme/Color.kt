@@ -3,35 +3,40 @@ package com.demo.mygate.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-// Light Mode Colours
+// Light Mode Colours (Matched to Reference Screenshot)
 val WarmHomeBgLight = Color(0xFFEBE8DF)
 val SurfaceCardLight = Color(0xFFFFFFFF)
-val SectionGapBgLight = Color(0xFFF4F5F7)
-val TextPrimaryLight = Color(0xFF111827)
-val TextSecondaryLight = Color(0xFF6B7280)
-val ViewMoreYellowLight = Color(0xFFFBE106)
+val SectionGapBgLight = Color(0xFFF4F6F6)
+val PlanStripBgLight = Color(0xFFF4F7F6)
+val TextPrimaryLight = Color(0xFF141A1A)
+val TextSecondaryLight = Color(0xFF757E7E)
+val SectionHeaderGreyLight = Color(0xFF8A9292)
+val ViewMoreYellowLight = Color(0xFFFDE02F)
 val BadgeBlueLight = Color(0xFF1976D2)
-val BadgeRedLight = Color(0xFFE53935)
+val BadgeRedLight = Color(0xFFE45858)
 val EntryTileTintLight = Color(0xFFECF6FD)
 val IdPillBlueLight = Color(0xFFC5E4F3)
-val IdPillGreyLight = Color(0xFFF3F4F6)
+val IdPillGreyLight = Color(0xFFF2F4F4)
 val ActiveGreenBgLight = Color(0xFFE6F4EA)
 val ActiveGreenTextLight = Color(0xFF1E7E34)
 val CallGreenLight = Color(0xFF5BB974)
 val ProfileCoverStartLight = Color(0xFFF7B794)
 val ProfileCoverEndLight = Color(0xFFF48A8A)
 val ToggleDarkTealLight = Color(0xFF123539)
-val NoticeBeigeLight = Color(0xFFEEEBE4)
-val BorderLight = Color(0xFFE5E7EB)
-val IconCircleBgLight = Color(0xFFF3F4F6)
-val ProgressRingBgLight = Color(0xFFFCE8E8)
+val NoticeBeigeLight = Color(0xFFEEEDE7)
+val BorderLight = Color(0xFFE6EAEA)
+val HairlineDividerLight = Color(0xFFEFF2F2)
+val IconCircleBgLight = Color(0xFFF2F4F4)
+val ProgressRingBgLight = Color(0xFFFDF0EE)
 
 // Dark Mode Colours
 val WarmHomeBgDark = Color(0xFF161614)
 val SurfaceCardDark = Color(0xFF1E1E1E)
 val SectionGapBgDark = Color(0xFF121212)
+val PlanStripBgDark = Color(0xFF1A1D1D)
 val TextPrimaryDark = Color(0xFFF3F4F6)
 val TextSecondaryDark = Color(0xFF9CA3AF)
+val SectionHeaderGreyDark = Color(0xFF9CA3AF)
 val ViewMoreYellowDark = Color(0xFFE0C900)
 val BadgeBlueDark = Color(0xFF4DA3FF)
 val BadgeRedDark = Color(0xFFFF6B6B)
@@ -46,6 +51,7 @@ val ProfileCoverEndDark = Color(0xFF73373D)
 val ToggleDarkTealDark = Color(0xFF4DB6AC)
 val NoticeBeigeDark = Color(0xFF2A2824)
 val BorderDark = Color(0xFF2E2E2E)
+val HairlineDividerDark = Color(0xFF2A2E2E)
 val IconCircleBgDark = Color(0xFF2A2A2A)
 val ProgressRingBgDark = Color(0xFF3A2323)
 
@@ -54,8 +60,10 @@ data class MyGateExtendedColors(
     val warmHomeBg: Color,
     val surfaceCard: Color,
     val sectionGapBg: Color,
+    val planStripBg: Color,
     val textPrimary: Color,
     val textSecondary: Color,
+    val sectionHeaderGrey: Color,
     val viewMoreYellow: Color,
     val badgeBlue: Color,
     val badgeRed: Color,
@@ -70,6 +78,7 @@ data class MyGateExtendedColors(
     val toggleDarkTeal: Color,
     val noticeBeige: Color,
     val border: Color,
+    val hairlineDivider: Color,
     val iconCircleBg: Color,
     val progressRingBg: Color,
 )
@@ -78,8 +87,10 @@ val LightExtendedColors = MyGateExtendedColors(
     warmHomeBg = WarmHomeBgLight,
     surfaceCard = SurfaceCardLight,
     sectionGapBg = SectionGapBgLight,
+    planStripBg = PlanStripBgLight,
     textPrimary = TextPrimaryLight,
     textSecondary = TextSecondaryLight,
+    sectionHeaderGrey = SectionHeaderGreyLight,
     viewMoreYellow = ViewMoreYellowLight,
     badgeBlue = BadgeBlueLight,
     badgeRed = BadgeRedLight,
@@ -94,6 +105,7 @@ val LightExtendedColors = MyGateExtendedColors(
     toggleDarkTeal = ToggleDarkTealLight,
     noticeBeige = NoticeBeigeLight,
     border = BorderLight,
+    hairlineDivider = HairlineDividerLight,
     iconCircleBg = IconCircleBgLight,
     progressRingBg = ProgressRingBgLight,
 )
@@ -102,8 +114,10 @@ val DarkExtendedColors = MyGateExtendedColors(
     warmHomeBg = WarmHomeBgDark,
     surfaceCard = SurfaceCardDark,
     sectionGapBg = SectionGapBgDark,
+    planStripBg = PlanStripBgDark,
     textPrimary = TextPrimaryDark,
     textSecondary = TextSecondaryDark,
+    sectionHeaderGrey = SectionHeaderGreyDark,
     viewMoreYellow = ViewMoreYellowDark,
     badgeBlue = BadgeBlueDark,
     badgeRed = BadgeRedDark,
@@ -118,6 +132,8 @@ val DarkExtendedColors = MyGateExtendedColors(
     toggleDarkTeal = ToggleDarkTealDark,
     noticeBeige = NoticeBeigeDark,
     border = BorderDark,
+    hairlineDivider = HairlineDividerDark,
     iconCircleBg = IconCircleBgDark,
     progressRingBg = ProgressRingBgDark,
 )
+// END OF FILE  
