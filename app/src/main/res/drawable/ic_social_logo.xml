@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Top horizontal bar -->
+    <path
+        android:fillColor="#111827"
+        android:pathData="M3,3 L21,3 L21,6.5 L3,6.5 Z" />
+
+    <!-- Left outer pillar -->
+    <path
+        android:fillColor="#111827"
+        android:pathData="M3,8.5 L6.5,8.5 L6.5,21 L3,21 Z" />
+
+    <!-- Right outer pillar (upper + lower split matching the geometric emblem) -->
+    <path
+        android:fillColor="#111827"
+        android:pathData="M17.5,8.5 L21,8.5 L21,15 L17.5,15 Z" />
+
+    <!-- Center-left block -->
+    <path
+        android:fillColor="#111827"
+        android:pathData="M8.5,8.5 L15.5,8.5 L15.5,12 L8.5,12 Z" />
+
+    <!-- Bottom-center gate leg -->
+    <path
+        android:fillColor="#111827"
+        android:pathData="M8.5,14 L12,14 L12,21 L8.5,21 Z" />
+
+    <!-- Bottom-right block -->
+    <path
+        android:fillColor="#111827"
+        android:pathData="M14,17 L21,17 L21,21 L14,21 Z" />
+</vector>

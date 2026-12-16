@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App & Common Actions -->
+    <string name="app_name">MyGate</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_profile_photo">Profile photo</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_messages">Messages</string>
+    <string name="cd_qr_code">Show MyGate ID QR code</string>
+    <string name="cd_info">More information</string>
+    <string name="cd_share">Share address</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_add">Add</string>
+    <string name="cd_call">Call member</string>
+    <string name="cd_chevron">Open</string>
+    <string name="action_done">Done</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_add">+ Add</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_ok">OK</string>
+    <string name="action_retry">Retry</string>
+    <string name="state_loading">Loading demo data…</string>
+    <string name="state_error">Could not load saved data. Tap to retry.</string>
+
+    <!-- 5-Tab Bottom Navigation Bar -->
+    <string name="tab_social">Social</string>
+    <string name="tab_homes">Homes</string>
+    <string name="tab_community">Community</string>
+    <string name="tab_buy_sell">Buy &amp; Sell</string>
+    <string name="tab_stores">Stores</string>
+    <string name="badge_sale">SALE</string>
+
+    <!-- Home (Social) Screen -->
+    <string name="home_ad_supported">Ad-Supported</string>
+    <string name="home_sponsor_badge">GRT</string>
+    <string name="home_quick_actions">Quick Actions</string>
+    <string name="home_customise">Customise</string>
+    <string name="qa_pre_approve">Pre-Approve</string>
+    <string name="qa_payments">Payments</string>
+    <string name="qa_helpdesk">Helpdesk</string>
+    <string name="qa_bills_recharge">Bills &amp; Recha...</string>
+    <string name="qa_know_more">Know more</string>
+    <string name="qa_carpool">Carpool</string>
+    <string name="qa_directory">Directory</string>
+    <string name="qa_view_more">View More</string>
+    <string name="badge_new_caps">NEW</string>
+    <string name="badge_new">New</string>
+    <string name="badge_ad">AD</string>
+    <string name="home_hero_eyebrow">For marriages crafted by you</string>
+    <string name="home_hero_brand">TANISHQ RIVAAH</string>
+    <string name="home_hero_sub">Wedding Signatures • Up to 20% Off</string>
+    <string name="home_wifi_eyebrow">Looking for a</string>
+    <string name="home_wifi_headline">RELIABLE Wi-Fi EXPERIENCE</string>
+    <string name="home_wifi_cta">Book Now &gt;</string>
+    <string name="home_no_new_updates">You have no new updates</string>
+    <string name="home_todays_entry_updates">Today\'s Entry Updates</string>
+    <string name="home_view_all">View All &gt;</string>
+    <string name="entry_daily_help">Daily Help</string>
+    <string name="entry_gatepass">Gatepass</string>
+    <string name="entry_raise_alert">Raise Alert</string>
+    <string name="entry_carpool">Carpool</string>
+    <string name="home_empty_entries">No visitor entries recorded today.</string>
+
+    <!-- Settings (Profile Hub) Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_ad_plan_banner">Your society is on Ad-Supported plan</string>
+    <string name="settings_learn_more">Learn more</string>
+    <string name="settings_mygate_id_format">mygate ID %1$s</string>
+    <string name="settings_complete_profile_title">Let neighbours discover you!</string>
+    <string name="settings_complete_profile_sub">Complete your profile</string>
+    <string name="settings_view_profile">View Profile</string>
+    <string name="settings_household">Household</string>
+    <string name="settings_manage">Manage</string>
+    <string name="settings_family">Family</string>
+    <string name="settings_members_count">%1$d members</string>
+    <string name="settings_member_single">%1$d member</string>
+    <string name="settings_pets">Pets</string>
+    <string name="settings_my_address">My Address</string>
+    <string name="settings_share">Share</string>
+    <string name="settings_security_notifications">Security &amp; Notifications</string>
+    <string name="settings_not_getting_notif">Not Getting Notifications ?</string>
+    <string name="settings_test_now">Test Now &gt;</string>
+    <string name="settings_notif_prefs">Notification Preferences</string>
+    <string name="settings_security_alert_list">Security Alert List</string>
+    <string name="settings_feed_settings">Feed Settings</string>
+    <string name="settings_purchases">Purchases</string>
+    <string name="settings_my_orders">My Orders</string>
+    <string name="settings_my_plans">My Plans</string>
+    <string name="settings_manage_flats">Manage Flats</string>
+    <string name="settings_active">Active</string>
+    <string name="settings_add_flat">Add Flat/Villa/Office</string>
+    <string name="settings_general">General Settings</string>
+    <string name="settings_dark_mode">Dark Mode</string>
+    <string name="settings_support_feedback">Support &amp; Feedback</string>
+    <string name="settings_tell_friend">Tell a friend about mygate</string>
+    <string name="settings_share_address_subject">My Society Address</string>
+
+    <!-- View Profile Screen -->
+    <string name="profile_enable_calling">Enable calling</string>
+    <string name="profile_bio">Bio</string>
+    <string name="profile_add_work">Add work</string>
+    <string name="profile_add_hometown">Add hometown</string>
+    <string name="profile_interests">Interests</string>
+    <string name="profile_add_interests">+ Add Interests</string>
+    <string name="profile_cd_cover_camera">Change cover photo</string>
+    <string name="profile_cd_edit_profile">Edit profile details</string>
+
+    <!-- Household Screen -->
+    <string name="household_title">Household</string>
+    <string name="household_me_format">%1$s (Me)</string>
+    <string name="household_id_tag">#%1$s</string>
+    <string name="household_share_my_address">Share My Address</string>
+    <string name="household_my_family">My Family</string>
+    <string name="household_my_pets">My Pets</string>
+    <string name="household_pets_prompt">Create a paw-some profile and meet other pet parents in your society</string>
+    <string name="household_add_pet">+ Add Pet</string>
+    <string name="household_my_daily_help">My Daily help</string>
+    <string name="household_daily_help_prompt">Add your daily helpers! Get notified when they enter or exit the society.</string>
+    <string name="household_add_helper">+ Add Helper</string>
+    <string name="household_empty_family">No family members added yet.</string>
+
+    <!-- Secondary Bottom Tabs -->
+    <string name="homes_subtitle">Verified rentals, resale flats, and society listings</string>
+    <string name="community_subtitle">Society notices, amenities, and resident directory</string>
+    <string name="buysell_subtitle">Pre-loved items listed by verified neighbours</string>
+    <string name="stores_subtitle">Exclusive society offers and doorstep services</string>
+    <string name="secondary_empty">No items available right now.</string>
+
+    <!-- Sheets & Alerts -->
+    <string name="sheet_gatepass_title">Pre-Approve Visitor Passcode</string>
+    <string name="sheet_gatepass_sub">Share this 6-digit code at the main gate for quick entry.</string>
+    <string name="sheet_generate_new_code">Generate New Code</string>
+    <string name="sheet_qr_title">Digital Resident Pass</string>
+    <string name="sheet_qr_sub">Show this code at the main gate or clubhouse entrance</string>
+    <string name="alert_visitor_title">Incoming Gate Entry</string>
+    <string name="alert_visitor_body">Swiggy Delivery (Ramesh K.) is waiting at Main Gate 1 for flat %1$s.</string>
+    <string name="alert_visitor_approve">Approve</string>
+    <string name="alert_visitor_deny">Deny</string>
+    <string name="alert_notif_ok">Notifications are working properly on this phone.</string>
+
+    <!-- Hidden Demo Customizer -->
+    <string name="customizer_title">Hidden Demo Customizer</string>
+    <string name="customizer_subtitle">All changes save offline on this phone and update every screen right away.</string>
+    <string name="customizer_section_resident">Resident &amp; Flat Details</string>
+    <string name="customizer_field_name">Resident Name</string>
+    <string name="customizer_field_id">MyGate ID (6 digits)</string>
+    <string name="customizer_field_flat">Flat Number (e.g. H H1901)</string>
+    <string name="customizer_field_role">Resident Type (Tenant / Owner)</string>
+    <string name="customizer_field_society">Society Name</string>
+    <string name="customizer_field_address">Full Address</string>
+    <string name="customizer_field_plan">Plan Label (e.g. Ad-Supported)</string>
+    <string name="customizer_field_completion">Profile Completion (0 to 100)</string>
+    <string name="customizer_section_profile">Bio &amp; Profile</string>
+    <string name="customizer_field_bio">Bio</string>
+    <string name="customizer_field_work">Work (leave blank for Add work)</string>
+    <string name="customizer_field_hometown">Hometown (leave blank for Add hometown)</string>
+    <string name="customizer_field_interests">Interests (comma separated)</string>
+    <string name="customizer_section_media">Photos &amp; Banners (Device Gallery)</string>
+    <string name="customizer_pick_avatar">Pick Profile Photo</string>
+    <string name="customizer_pick_hero">Pick Home Hero Banner</string>
+    <string name="customizer_pick_wifi">Pick Wi-Fi Strip Banner</string>
+    <string name="customizer_clear_photos">Clear Custom Photos</string>
+    <string name="customizer_section_family">Family Members</string>
+    <string name="customizer_add_family">Add Family Member</string>
+    <string name="customizer_field_member_name">Member Name</string>
+    <string name="customizer_field_member_id">Member ID (e.g. 252074)</string>
+    <string name="customizer_field_member_phone">Phone Number</string>
+    <string name="customizer_section_pets">Pets</string>
+    <string name="customizer_add_pet">Add Pet</string>
+    <string name="customizer_field_pet_name">Pet Name &amp; Breed</string>
+    <string name="customizer_section_helpers">Daily Help</string>
+    <string name="customizer_add_helper">Add Daily Helper</string>
+    <string name="customizer_field_helper_name">Helper Name</string>
+    <string name="customizer_field_helper_role">Role (Maid / Cook / Driver)</string>
+    <string name="customizer_section_tools">Live Demo Tools</string>
+    <string name="customizer_simulate_visitor">Simulate Gate Visitor Alert (5s)</string>
+    <string name="customizer_reset_defaults">Reset All Data to Sample Defaults</string>
+</resources>
