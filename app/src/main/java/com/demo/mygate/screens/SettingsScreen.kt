@@ -370,8 +370,8 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    // Family Card
+                ) 
+                {
                     val memberCount = state.familyMembers.size
                     val membersLabel = if (memberCount == 1) {
                         stringResource(R.string.settings_member_single, memberCount)
@@ -420,8 +420,6 @@ fun SettingsScreen(
                             YellowPlusDot()
                         }
                     }
-
-                    // Pets Card (dashed border)
                     val borderColor = colors.border
                     Row(
                         modifier = Modifier
@@ -790,9 +788,9 @@ fun SettingsScreen(
                         ToggleRow(
                             label = "All Push Notifications",
                             checked = state.notificationsEnabled,
-                            onCheckedChange = {
+                            onCheckedChange = { enabled ->
                                 onUpdateNotificationPrefs(
-                                    it,
+                                    enabled,
                                     state.visitorAlertsEnabled,
                                     state.communityUpdatesEnabled,
                                 )
@@ -801,10 +799,10 @@ fun SettingsScreen(
                         ToggleRow(
                             label = "Visitor & Delivery Gate Alerts",
                             checked = state.visitorAlertsEnabled,
-                            onCheckedChange = {
+                            onCheckedChange = { enabled ->
                                 onUpdateNotificationPrefs(
                                     state.notificationsEnabled,
-                                    it,
+                                    enabled,
                                     state.communityUpdatesEnabled,
                                 )
                             },
@@ -812,5 +810,154 @@ fun SettingsScreen(
                         ToggleRow(
                             label = "Society Notices & Polls",
                             checked = state.communityUpdatesEnabled,
-                            onCheckedChange = {
-                                onUpdateNotification
+                            onCheckedChange = { enabled ->
+                                onUpdateNotificationPrefs(
+                                    state.notificationsEnabled,
+                                    state.visitorAlertsEnabled,
+                                    enabled,
+                                )
+                            },
+                        )
+                    }
+
+                    SettingsSheetType.ADD_FLAT -> {
+                        SheetHeaderRow(
+                            title = stringResource(R.string.settings_add_flat),
+                            subtitle = "Link another flat, villa, or office to your profile.",
+                        )
+                        OutlinedTextField(
+                            value = newFlatInput,
+                            onValueChange = { newFlatInput = it },
+                            label = { Text("Flat / Villa Number (e.g. A 402)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedTextField(
+                            value = newSocietyInput,
+                            onValueChange = { newSocietyInput = it },
+                            label = { Text("Society / Community Name") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Button(
+                            onClick = {
+                                onAddFlat(newFlatInput, newSocietyInput)
+                                newFlatInput = ""
+                                newSocietyInput = ""
+                                activeSheet = SettingsSheetType.NONE
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.toggleDarkTeal),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(text = stringResource(R.string.action_save))
+                        }
+                    }
+
+                    SettingsSheetType.INFO -> {
+                        SheetHeaderRow(title = infoTitle, subtitle = infoBody)
+                        Button(
+                            onClick = { activeSheet = SettingsSheetType.NONE },
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.toggleDarkTeal),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(text = stringResource(R.string.action_ok))
+                        }
+                    }
+
+                    SettingsSheetType.NONE -> Unit
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsSectionHeader(title: String) {
+    val colors = MyGateThemeTokens.colors
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Medium,
+        color = colors.textSecondary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 10.dp),
+    )
+}
+
+@Composable
+private fun CompletionRing(percent: Int) {
+    val colors = MyGateThemeTokens.colors
+    val sweep = (percent.coerceIn(0, 100) / 100f) * 360f
+    Box(
+        modifier = Modifier.size(44.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(color = colors.progressRingBg)
+            drawArc(
+                color = colors.badgeRed,
+                startAngle = -90f,
+                sweepAngle = sweep,
+                useCenter = false,
+                style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+            )
+        }
+        Text(
+            text = "${percent.coerceIn(0, 100)}%",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = colors.badgeRed,
+        )
+    }
+}
+
+@Composable
+private fun YellowPlusDot() {
+    val colors = MyGateThemeTokens.colors
+    Box(
+        modifier = Modifier
+            .offset(x = 3.dp, y = 3.dp)
+            .size(18.dp)
+            .clip(CircleShape)
+            .background(colors.viewMoreYellow)
+            .border(1.5.dp, colors.surfaceCard, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Add,
+            contentDescription = null,
+            tint = Color(0xFF111827),
+            modifier = Modifier.size(12.dp),
+        )
+    }
+}
+
+@Composable
+private fun ToggleRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val colors = MyGateThemeTokens.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.textPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = colors.toggleDarkTeal,
+                checkedThumbColor = Color.White,
+            ),
+        )
+    }
+}
+// END OF FILE

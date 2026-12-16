@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -643,7 +644,7 @@ private fun FamilyMemberCard(
 
 @Composable
 private fun EmptyAddRowCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     buttonLabel: String,
     promptText: String,
     onClick: () -> Unit,
@@ -710,3 +711,6 @@ private fun EmptyAddRowCard(
             color = colors.textSecondary,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+// END OF FILE
