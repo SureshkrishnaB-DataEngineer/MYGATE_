@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Base vertical wash: soft sky blue at top fading to clean white -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="14"
+                android:endX="54"
+                android:endY="78">
+                <item android:offset="0.0" android:color="#FF96D4FF" />
+                <item android:offset="0.45" android:color="#FFD8F0FF" />
+                <item android:offset="0.80" android:color="#FFFFFFFF" />
+                <item android:offset="1.0" android:color="#FFFFFBF0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bottom-right golden-yellow radial glow -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="90"
+                android:centerY="88"
+                android:gradientRadius="64">
+                <item android:offset="0.0" android:color="#FFFFD400" />
+                <item android:offset="0.48" android:color="#FFFFE330" />
+                <item android:offset="0.78" android:color="#77FFF085" />
+                <item android:offset="1.0" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Top sky-blue soft reinforcement -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="56"
+                android:centerY="10"
+                android:gradientRadius="56">
+                <item android:offset="0.0" android:color="#FF8FD0FF" />
+                <item android:offset="0.55" android:color="#66B6E2FF" />
+                <item android:offset="1.0" android:color="#008FD0FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bottom-left pure white luminous glow -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="22"
+                android:centerY="86"
+                android:gradientRadius="54">
+                <item android:offset="0.0" android:color="#FFFFFFFF" />
+                <item android:offset="0.55" android:color="#CCFFFFFF" />
+                <item android:offset="1.0" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+</vector>
+<!-- END OF FILE -->
